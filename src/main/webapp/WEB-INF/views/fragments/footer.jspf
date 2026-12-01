@@ -1,0 +1,25 @@
+<%@ page pageEncoding="UTF-8" %>
+<footer class="site-footer container">
+  <a class="brand brand-small" data-route="home" href="${pageContext.request.contextPath}/home"><img src="${pageContext.request.contextPath}/assets/images/logo.svg" width="26" height="26" alt=""><span><strong>ducky</strong>court.</span></a>
+  <span>Một cuộc hẹn trên sân. Một ngày đáng nhớ.</span>
+  <button class="text-button" data-action="open-demo">Về bản trải nghiệm</button>
+</footer>
+<%@ include file="alerts.jspf" %>
+<%@ include file="dialogs/payment.jspf" %>
+<%@ include file="dialogs/ticket.jspf" %>
+<%@ include file="dialogs/topup.jspf" %>
+<%@ include file="dialogs/withdrawal.jspf" %>
+<%@ include file="dialogs/account.jspf" %>
+<%@ include file="dialogs/demo.jspf" %>
+<script src="${pageContext.request.contextPath}/assets/vendor/qrcode.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/demo.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/api.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/app.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/auth.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/schedule.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/booking.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/history.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/wallet.js" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/ticket.js" defer></script>
+</body>
+</html>
