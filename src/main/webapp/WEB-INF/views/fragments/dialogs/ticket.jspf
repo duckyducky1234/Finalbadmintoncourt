@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <dialog class="modal ticket-modal" id="ticket-dialog" aria-labelledby="ticket-title">
   <div class="modal-head">
     <div>

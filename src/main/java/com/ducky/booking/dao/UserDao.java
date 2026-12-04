@@ -1,0 +1,65 @@
+package com.ducky.booking.dao;
+
+import java.sql.*;
+import java.util.*;
+
+public final class UserDao {
+  public static final String FIELDS =
+      "u.id,u.full_name,u.email,u.student_id,u.phone,u.role,u.verified";
+
+  public Map<String, Object> find(Connection c, String id) throws SQLException {
+    return Sql.one(c, "SELECT " + FIELDS + " FROM users u WHERE u.id=?", id);
+  }
+
+  public Map<String, Object> credentials(Connection c, String email) throws SQLException {
+    return Sql.one(c, "SELECT " + FIELDS + ",u.password_hash FROM users u WHERE email=?", email);
+  }
+
+  public Map<String, Object> lock(Connection c, String id) throws SQLException {
+    return Sql.one(c, "SELECT " + FIELDS + " FROM users u WHERE id=? FOR UPDATE", id);
+  }
+
+  public void insert(
+      Connection c,
+      String id,
+      String name,
+      String email,
+      String student,
+      String phone,
+      String hash,
+      String role,
+      boolean verified)
+      throws SQLException {
+    Sql.update(
+        c,
+        "INSERT INTO users(id,full_name,email,student_id,phone,password_hash,role,verified)"
+            + " VALUES(?,?,?,?,?,?,?,?)",
+        id,
+        name,
+        email,
+        student,
+        phone,
+        hash,
+        role,
+        verified);
+    Sql.update(c, "INSERT INTO wallets(account_id) VALUES(?)", id);
+  }
+
+  public void verify(Connection c, String id) throws SQLException {
+    Sql.update(c, "UPDATE users SET verified=true WHERE id=?", id);
+    Sql.update(c, "DELETE FROM email_verifications WHERE account_id=?", id);
+  }
+
+  public List<Map<String, Object>> search(Connection c, String query) throws SQLException {
+    return Sql.list(
+        c,
+        "SELECT "
+            + FIELDS
+            + ",w.balance,w.reserved,w.balance-w.reserved AS available FROM users u JOIN wallets w"
+            + " ON w.account_id=u.id WHERE u.email ILIKE ? OR u.full_name ILIKE ? OR u.student_id"
+            + " ILIKE ? ORDER BY u.created_at DESC LIMIT 100",
+        "%" + query + "%",
+        "%" + query + "%",
+        "%" + query + "%");
+  }
+}

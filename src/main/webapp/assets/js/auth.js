@@ -13,6 +13,15 @@
   let pendingRegistration = null;
   let resendBusy = false;
   let resendTimer = null;
+  let initialized = false;
+  // Never allow a native form submission while the session/config request is still loading.
+  page.addEventListener("submit", (event) => {
+    if (!initialized) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      showError(event.target, "Đang kết nối máy chủ. Vui lòng thử lại sau giây lát.");
+    }
+  }, true);
 
   function showError(form, message = "") {
     Ducky.formError(form, message);
@@ -70,7 +79,8 @@
     return { next: next.route, ...next.params };
   }
 
-  function continueAfterAuthentication() {
+  function continueAfterAuthentication(user) {
+    if (user?.role === "ADMIN") { location.assign(api().base + "/admin/check-in"); return; }
     const next = continuation();
     Ducky.navigate(next.route, next.params);
   }
@@ -100,11 +110,11 @@
     } else if (pageName === "register") {
       note.textContent = isDemo()
         ? "Bản trải nghiệm: không nhập mật khẩu thật. Xác minh email được mô phỏng, không gửi email."
-        : "Máy chủ sẽ kiểm tra email sinh viên và tính duy nhất của thông tin. Frontend chỉ kiểm tra định dạng cơ bản.";
+        : Ducky.config?.emailVerificationRequired ? "Dùng email bạn có thể truy cập để nhận mã xác minh tài khoản." : "Đăng ký bằng email và mật khẩu, không cần mã OTP.";
       const domain = Ducky.config?.studentEmailDomains?.[0];
       page.querySelector("[data-email-domain-hint]").textContent = isDemo() && domain
         ? `Email mẫu dùng tên miền ${domain}. Không có email thật được gửi.`
-        : "Vui lòng dùng email sinh viên do trường cấp.";
+        : "Dùng Gmail, email sinh viên hoặc email cá nhân của bạn.";
     } else {
       note.textContent = isDemo()
         ? "Không có email thật được gửi. Dùng mã 123456 để xem bước xác minh trong bản trải nghiệm."
@@ -135,10 +145,14 @@
       setBusy(form, true, "Đang đăng nhập…");
       demoButton.disabled = true;
       try {
-        await api().login({ email: form.elements.email.value.trim(), password: form.elements.password.value });
+        const user = await api().login({ email: form.elements.email.value.trim(), password: form.elements.password.value });
         form.elements.password.value = "";
+        if (user?.verificationRequired) {
+          Ducky.navigate("verify-email", authFlowParams());
+          return;
+        }
         Ducky.notify(isDemo() ? "Bạn đã đăng nhập trong bản trải nghiệm." : "Đăng nhập thành công.");
-        continueAfterAuthentication();
+        continueAfterAuthentication(user);
       } catch (error) {
         showError(form, messageOf(error));
       } finally {
@@ -189,7 +203,7 @@
       showError(form);
       setBusy(form, true, "Đang tạo tài khoản…");
       try {
-        await api().register({
+        const registered = await api().register({
           fullName: fields.fullName.value.trim(),
           email: fields.email.value.trim(),
           phone,
@@ -198,6 +212,11 @@
         });
         fields.password.value = "";
         fields.confirmPassword.value = "";
+        if (registered?.verified) {
+          Ducky.notify("Tạo tài khoản thành công.");
+          continueAfterAuthentication(registered);
+          return;
+        }
         Ducky.notify(isDemo() ? "Đã tạo yêu cầu đăng ký mẫu. Dùng mã 123456 để xác minh." : "Hãy kiểm tra email để tiếp tục xác minh.");
         Ducky.navigate("verify-email", authFlowParams());
       } catch (error) {
@@ -226,7 +245,7 @@
   async function refreshPendingRegistration() {
     pendingRegistration = await api().getPendingRegistration();
     const email = page.querySelector("[data-verification-email]");
-    email.textContent = pendingRegistration?.email || "email sinh viên của bạn";
+    email.textContent = pendingRegistration?.email || "email của bạn";
     page.querySelector('#verify-form button[type="submit"]').disabled = !pendingRegistration;
     updateResendButton();
   }
@@ -302,6 +321,8 @@
     if (pageName === "login") bindLogin();
     else if (pageName === "register") bindRegister();
     else await bindVerification();
+    initialized = true;
+    page.querySelectorAll("form").forEach(form => { form.dataset.ready = "true"; });
     window.addEventListener("ducky:modechanged", updateModeHints);
     window.addEventListener("modechanged", updateModeHints);
   }

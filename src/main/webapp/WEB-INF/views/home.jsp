@@ -26,8 +26,8 @@
   </section>
   <div class="home-facts">
     <span><svg class="icon"><use href="#icon-clock"/></svg>Mở cửa <strong>06:00–21:00</strong></span>
-    <span><svg class="icon"><use href="#icon-court"/></svg><strong data-court-count>04</strong> sân trong nhà <small>minh họa</small></span>
-    <span><strong data-home-price>60.000 đ</strong> / giờ <small>giá mẫu</small></span>
+    <span><svg class="icon"><use href="#icon-court"/></svg><strong data-court-count>—</strong> sân trong nhà <small data-demo-only hidden>minh họa</small></span>
+    <span><strong data-home-price>—</strong> / giờ <small data-demo-only hidden>giá mẫu</small></span>
   </div>
   <section class="home-discovery">
     <div class="home-suggestions">

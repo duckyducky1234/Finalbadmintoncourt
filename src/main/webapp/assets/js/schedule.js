@@ -68,15 +68,16 @@
         let disabled = true;
         if (current?.status === "FREE") {
           disabled = !hasTimeToHold(hour);
-          label = disabled ? "Đã qua" : selected ? "✓ Đã chọn" : "Trống";
+          label = disabled ? "Đã đóng" : selected ? "✓ Đã chọn" : "Trống";
           className = disabled ? "is-past" : selected ? "is-selected" : "is-free";
         } else if (current?.status === "PENDING") {
-          label = "◷ Đang xử lí";
-          className = "is-pending";
+          label = current.isOwn ? "◷ Bạn đang giữ" : "◷ Đang giữ chỗ";
+          className = current.isOwn ? "is-own" : "is-pending";
         } else if (current?.status === "PAID") {
-          label = "♧ Đã đặt";
-          className = "is-paid";
+          label = current.isOwn ? "Lịch của bạn" : "Đã đặt";
+          className = current.isOwn ? "is-own" : "is-paid";
         }
+        if (current?.isOwn && current.bookingId) disabled = false;
         return `<td><button type="button" class="schedule-slot ${className}" data-action="schedule-slot" data-court-id="${escape(court.id)}" data-hour="${hour}" aria-label="${escape(court.name)}, ${D.hour(hour)} đến ${D.hour(hour + 1)}, ${escape(label.replace(/[✓◷♧]/g, "").trim())}" aria-pressed="${Boolean(selected)}"${disabled ? " disabled" : ""}>${label}</button></td>`;
       }).join("");
       return `<tr><th scope="row">${D.hour(hour)}</th>${cells}</tr>`;
@@ -206,7 +207,10 @@
     state.busy = true;
     drawSelection();
     try {
-      const booking = await API.holdBooking({ courtId: selection.courtId, playDate: state.date, startHour: selection.startHour, duration: selection.duration });
+      const fingerprint=JSON.stringify([selection.courtId,state.date,selection.startHour,selection.duration]);
+      if(state.holdFingerprint!==fingerprint){state.holdKey=API.requestKey();state.holdFingerprint=fingerprint;}
+      const booking = await API.holdBooking({ courtId: selection.courtId, playDate: state.date, startHour: selection.startHour, duration: selection.duration,requestKey:state.holdKey });
+      state.holdFingerprint=null;state.holdKey=null;
       state.selection = null;
       await loadSchedule({ preserveSelection: false });
       D.notify("Đã giữ sân. Bạn có 5 phút để thanh toán.");
@@ -255,7 +259,14 @@
         }
         case "schedule-today": setDate(state.days[0]); break;
         case "schedule-retry": loadSchedule(); break;
-        case "schedule-slot": selectSlot(button.dataset.courtId, Number(button.dataset.hour)); break;
+        case "schedule-slot": {
+          const current = slot(button.dataset.courtId, Number(button.dataset.hour));
+          if (current?.isOwn && current.bookingId) {
+            if (current.status === "PAID") window.DuckyTicket.open(current.bookingId);
+            else if (current.status === "PENDING") window.DuckyBooking.openPayment(current.bookingId);
+          } else selectSlot(button.dataset.courtId, Number(button.dataset.hour));
+          break;
+        }
         case "booking-topup":
           if (D.session) window.DuckyWallet.openTopup();
           else D.navigate("login", { next: "schedule", date: state.date });

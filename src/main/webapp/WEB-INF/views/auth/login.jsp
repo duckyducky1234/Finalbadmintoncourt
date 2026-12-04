@@ -4,7 +4,7 @@
   <section class="auth-layout" aria-labelledby="login-title">
     <div class="auth-visual">
       <p class="auth-kicker"><span aria-hidden="true"></span>MỘT SÂN CẦU · NHIỀU KẾT NỐI</p>
-      <h1 class="auth-visual-title">Đừng để cuộc hẹn<br>chỉ nằm trong<br><span>nhóm chat.</span></h1>
+      <h1 class="auth-visual-title">Đừng để cuộc hẹn <br>chỉ nằm trong <br><span>nhóm chat.</span></h1>
       <p class="auth-visual-copy">Chọn sân. Rủ bạn. Ra chơi.<br>Ducky Court lo phần đặt lịch.</p>
       <img class="auth-court-art" src="${pageContext.request.contextPath}/assets/images/court.svg" alt="" aria-hidden="true">
     </div>
@@ -13,11 +13,11 @@
         <h2 id="login-title">Mừng bạn trở lại.</h2>
         <p>Đăng nhập để tiếp tục những cuộc hẹn trên sân.</p>
       </div>
-      <form id="login-form" class="auth-form" novalidate>
+      <form id="login-form" class="auth-form" method="post" novalidate>
         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
         <div class="field">
-          <label class="field-label" for="login-email">Email sinh viên</label>
-          <input class="field-input" id="login-email" name="email" type="email" autocomplete="username" placeholder="you@university.edu.vn" maxlength="254" required data-label="email sinh viên">
+          <label class="field-label" for="login-email">Email</label>
+          <input class="field-input" id="login-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" maxlength="254" required data-label="email">
         </div>
         <div class="field">
           <label class="field-label" for="login-password" data-login-password-label>Mật khẩu</label>

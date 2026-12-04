@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <dialog class="modal wallet-modal" id="withdrawal-dialog" aria-labelledby="wallet-withdrawal-title">
   <div class="modal-head">
     <div><p class="eyebrow">Ducky Court</p><h2 id="wallet-withdrawal-title">Gửi yêu cầu rút tiền.</h2></div>

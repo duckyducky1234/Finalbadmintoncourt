@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <dialog class="modal wallet-modal" id="topup-dialog" aria-labelledby="wallet-topup-title">
   <div class="modal-head">
     <div><p class="eyebrow" id="wallet-topup-code">Ducky Court</p><h2 id="wallet-topup-title">Thêm năng lượng cho ví.</h2></div>

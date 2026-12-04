@@ -1,8 +1,8 @@
-/* Shared presentation shell. The application backend remains a separate future integration. */
+/* Shared presentation shell backed by the Servlet API. */
 (() => {
   'use strict';
   const api=window.DuckyAPI;
-  const routes={home:'/home',schedule:'/schedule',history:'/bookings/history',wallet:'/wallet',login:'/auth/login',register:'/auth/register','verify-email':'/auth/verify-email'};
+  const routes={home:'/home',schedule:'/schedule',history:'/bookings/history',wallet:'/wallet',login:'/auth/login',register:'/auth/register','verify-email':'/auth/verify-email','admin-check-in':'/admin/check-in'};
   const titles={home:'Hẹn nhau trên sân',schedule:'Đặt sân',history:'Lịch sử đặt sân',wallet:'Ví của tôi',login:'Đăng nhập',register:'Đăng ký','verify-email':'Xác minh email',error:'Không tìm thấy trang'};
   const page=document.querySelector('main[data-page]')?.dataset.page||'home';
   const main=document.querySelector('main');if(main&&!main.id)main.id='main-content';
@@ -35,11 +35,12 @@
   window.Ducky=D;
   function updateLinks(){document.querySelectorAll('a[data-route]').forEach(a=>{a.href=D.url(a.dataset.route);});document.querySelectorAll('.main-nav a').forEach(a=>a.classList.toggle('is-active',a.dataset.route===page));}
   async function loadConfiguration(){try{D.config=await api.getConfig();D.connectionError=null;}catch(error){D.connectionError=error.message;D.config={hourlyPrice:null,courtCount:null,openHour:6,closeHour:21,demoMode:false};}D.config.demoMode=api.mode==='demo';}
-  function updateMode(){document.querySelectorAll('[data-demo-only]').forEach(el=>el.hidden=api.mode!=='demo');document.querySelectorAll('[data-mode-label]').forEach(el=>el.textContent=api.mode==='demo'?'Bản trải nghiệm':'Xem bản trải nghiệm');document.querySelectorAll('[data-demo-tools]').forEach(el=>el.hidden=api.mode!=='demo');const enable=document.querySelector('[data-action="enable-demo"]');if(enable)enable.hidden=api.mode==='demo';updateLinks();}
+  function updateMode(){document.querySelectorAll('[data-demo-only]').forEach(el=>el.hidden=api.mode!=='demo');document.querySelectorAll('[data-mode-label]').forEach(el=>el.textContent=api.mode==='demo'?'Bản trải nghiệm':'Xem bản trải nghiệm');document.querySelectorAll('[data-demo-tools]').forEach(el=>el.hidden=api.mode!=='demo');document.querySelectorAll('[data-use-demo],[data-action="open-demo"]').forEach(el=>el.hidden=!api.demoEnabled);const enable=document.querySelector('[data-action="enable-demo"]');if(enable)enable.hidden=!api.demoEnabled||api.mode==='demo';updateLinks();}
   async function syncChrome(){
     const serial=++chromeSerial;
     try{const session=await api.getSession();if(serial!==chromeSerial)return;D.session=session;}catch(_){if(serial!==chromeSerial)return;D.session=null;}
     const u=D.session;
+    document.querySelectorAll('[data-admin-link]').forEach(el=>el.hidden=u?.role!=='ADMIN');
     document.querySelectorAll('[data-guest-login]').forEach(el=>el.hidden=!!u);
     document.querySelectorAll('[data-account-switch],[data-header-balance]').forEach(el=>{const target=el.matches('[data-header-balance]')?el.closest('.wallet-quick'):el;if(target)target.hidden=!u;});
     document.querySelectorAll('[data-display-name]').forEach(el=>el.textContent=u?.displayName||u?.fullName?.split(' ').pop()||'Bạn');
@@ -64,7 +65,7 @@
   function renderAccount(){
     const u=D.session;const details=document.querySelector('[data-account-details]');if(!details)return;
     if(!u){details.innerHTML='<p class="muted">Bạn chưa đăng nhập.</p>';return;}
-    details.innerHTML=[['Họ và tên',u.fullName],['Email sinh viên',u.email],['StudentID',u.studentId],['Số điện thoại',u.phone]].map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
+    details.innerHTML=[['Họ và tên',u.fullName],['Email',u.email],['StudentID',u.studentId],['Số điện thoại',u.phone]].map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
     const status=document.querySelector('[data-account-verified]');status.textContent=api.mode==='demo'?'Đã xác minh · Mô phỏng':u.verified?'Đã xác minh':'Chưa xác minh';
   }
   let homeSerial=0;
@@ -74,13 +75,15 @@
     greeting.innerHTML=u?`Chào ${esc(u.displayName||u.fullName.split(' ').pop())},<br>sẵn sàng ra sân?`:'Hẹn nhau<br>trên sân.';
     document.querySelector('[data-court-count]').textContent=D.config.courtCount?String(D.config.courtCount).padStart(2,'0'):'—';
     document.querySelector('[data-home-price]').textContent=D.config.hourlyPrice?D.money(D.config.hourlyPrice):'Theo cấu hình';
-    const day=window.DuckyDemo.addDays(window.DuckyDemo.today(),1);
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(D.now()));
+    const tomorrow=new Date(`${today}T12:00:00Z`);tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
+    const day=tomorrow.toISOString().slice(0,10);
     const suggestions=document.querySelector('[data-home-suggestions]'),next=document.querySelector('[data-next-booking]');
     try{
       const schedule=await api.getSchedule(day);if(serial!==homeSerial)return;
       const items=schedule.courts.map(c=>({court:c,slot:schedule.slots.find(s=>s.courtId===c.id&&s.status==='FREE'&&s.startHour>=8)})).filter(item=>item.slot).slice(0,3);
       suggestions.innerHTML=items.length?items.map(({court,slot})=>`<button class="suggestion-card" data-suggest-court="${esc(court.id)}" data-suggest-hour="${slot.startHour}" data-suggest-date="${day}"><span class="suggestion-card-head">${esc(court.name)}<span class="pill pill-paid">Sẵn sàng</span></span><span class="suggestion-art"><img src="${esc(api.base)}/assets/images/court.svg" alt=""><span>${esc(court.code)}</span></span><span class="suggestion-card-foot"><strong>${D.hour(slot.startHour)} – ${D.hour(slot.startHour+1)}</strong><span>Ngày mai · ${D.money(D.config.hourlyPrice)} / giờ</span></span></button>`).join(''):'<div class="surface suggestion-placeholder"><p>Hãy mở lịch để chọn một ngày khác.</p><a class="text-link" href="'+D.url('schedule')+'">Xem lịch sân</a></div>';
-    }catch(_){if(serial!==homeSerial)return;suggestions.innerHTML=`<div class="surface suggestion-placeholder"><p>Lịch sân chưa được kết nối. Bạn có thể xem giao diện bằng dữ liệu mẫu.</p><button class="btn btn-ghost btn-small" data-action="open-demo">Xem bản trải nghiệm</button></div>`;}
+    }catch(_){if(serial!==homeSerial)return;suggestions.innerHTML=`<div class="surface suggestion-placeholder"><p>Chưa tải được lịch sân. Vui lòng thử lại.</p><a class="btn btn-ghost btn-small" href="${D.url('schedule')}">Xem lịch sân</a></div>`;}
     if(!u){next.innerHTML=`<p class="eyebrow">CUỘC HẸN TIẾP THEO</p><h3>Một chiếc vé.<br>Một cuộc hẹn.</h3><p class="muted">Đăng nhập để giữ sân và lưu những giờ chơi của riêng bạn.</p><a class="btn btn-ghost btn-block btn-small" href="${D.url('login')}">Đăng nhập</a>`;return;}
     try{
       const bookings=await api.getBookings();if(serial!==homeSerial)return;
@@ -112,7 +115,7 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
   document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}));
   const picker=document.getElementById('demo-scene');
-  window.DuckyDemo.scenes.forEach(scene=>{const option=document.createElement('option');option.value=scene.code;option.textContent=`${scene.code} · ${scene.title}`;picker?.append(option);});
+  (window.DuckyDemo?.scenes||[]).forEach(scene=>{const option=document.createElement('option');option.value=scene.code;option.textContent=`${scene.code} · ${scene.title}`;picker?.append(option);});
   picker?.addEventListener('change',()=>{const scene=window.DuckyDemo.scenes.find(s=>s.code===picker.value);if(!scene)return;api.enableDemo();window.DuckyDemo.applyScene(scene.code,true);D.navigate(scene.page,{scene:scene.code});});
   document.addEventListener('ducky:data-changed',()=>{syncChrome();});
   document.addEventListener('ducky:session-changed',()=>{syncChrome();});

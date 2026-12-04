@@ -1,0 +1,13 @@
+{
+  "description": "Fictional preview metadata only. Live data comes from the server API; demo.js generates date-relative preview records.",
+  "version": 1,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "currency": "VND",
+  "hourlyPrice": 60000,
+  "courts": [
+    {"id": "court-1", "code": "01", "name": "Sân 01"},
+    {"id": "court-2", "code": "02", "name": "Sân 02"},
+    {"id": "court-3", "code": "03", "name": "Sân 03"},
+    {"id": "court-4", "code": "04", "name": "Sân 04"}
+  ]
+}

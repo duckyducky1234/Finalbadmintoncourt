@@ -11,6 +11,7 @@
       </h1>
       <p class="muted">
         Chọn sân trống, giữ chỗ 5 phút và thanh toán bằng số dư.
+        Ô đã đóng là khung giờ đã qua hoặc còn dưới 5 phút trước giờ bắt đầu.
       </p>
     </div>
     <p class="schedule-meta" id="schedule-meta">
@@ -40,22 +41,11 @@
         </div>
       </div>
       <div class="schedule-tools">
-        <div class="schedule-legend" aria-label="Chú giải trạng thái">
-          <span>
-            <i class="legend-square legend-free" aria-hidden="true">
-            </i>
-            Trống
-          </span>
-          <span>
-            <i class="legend-square legend-pending" aria-hidden="true">
-            </i>
-            Đang xử lí
-          </span>
-          <span>
-            <i class="legend-square legend-paid" aria-hidden="true">
-            </i>
-            Đã đặt
-          </span>
+        <div class="schedule-legend" aria-label="Chú giải trạng thái sân">
+          <span><i class="legend-square legend-free" aria-hidden="true"></i>Trống</span>
+          <span><i class="legend-square legend-own" aria-hidden="true"></i>Lịch của bạn</span>
+          <span><i class="legend-square legend-paid" aria-hidden="true"></i>Đã đặt</span>
+          <span><i class="legend-square legend-closed" aria-hidden="true"></i>Đã đóng</span>
         </div>
         <label class="schedule-daypart-label">
           <span class="sr-only">

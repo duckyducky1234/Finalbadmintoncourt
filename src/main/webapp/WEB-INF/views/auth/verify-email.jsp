@@ -4,17 +4,17 @@
   <section class="auth-layout" aria-labelledby="verify-title">
     <div class="auth-visual">
       <p class="auth-kicker"><span aria-hidden="true"></span>MỘT SÂN CẦU · NHIỀU KẾT NỐI</p>
-      <h1 class="auth-visual-title">Đừng để cuộc hẹn<br>chỉ nằm trong<br><span>nhóm chat.</span></h1>
+      <h1 class="auth-visual-title">Đừng để cuộc hẹn <br>chỉ nằm trong <br><span>nhóm chat.</span></h1>
       <p class="auth-visual-copy">Chọn sân. Rủ bạn. Ra chơi.<br>Ducky Court lo phần đặt lịch.</p>
       <img class="auth-court-art" src="${pageContext.request.contextPath}/assets/images/court.svg" alt="" aria-hidden="true">
     </div>
     <div class="auth-content auth-content-verify">
       <div class="auth-mail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.4"/><path d="m4 6 8 6 8-6" stroke="currentColor" stroke-width="1.4"/></svg></div>
       <div class="auth-heading">
-        <h2 id="verify-title">Xác minh email sinh viên.</h2>
-        <p>Nhập mã xác minh cho <strong data-verification-email>email sinh viên của bạn</strong>.</p>
+        <h2 id="verify-title">Xác minh email.</h2>
+        <p>Nhập mã xác minh cho <strong data-verification-email>email của bạn</strong>.</p>
       </div>
-      <form id="verify-form" class="auth-form" novalidate>
+      <form id="verify-form" class="auth-form" method="post" novalidate>
         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
         <div class="field">
           <label class="field-label" for="verify-code">Mã xác minh 6 chữ số</label>

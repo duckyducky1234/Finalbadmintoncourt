@@ -60,7 +60,7 @@
       return {courtId:c.id,startHour:h,status:occupied?occupied.status:pattern===0?'PAID':pattern===1?'PENDING':'FREE'};
     }));
   }
-  const config={hourlyPrice:60000,openHour:6,closeHour:21,holdSeconds:300,refreshSeconds:10,courtCount:4,courts,studentEmailDomains:['student.example.edu'],demoMode:true};
+  const config={hourlyPrice:60000,openHour:6,closeHour:21,holdSeconds:300,refreshSeconds:10,courtCount:4,courts,studentEmailDomains:[],emailVerificationRequired:false,demoMode:true};
   const operations={
     getSession:()=>session(),getConfig:()=>clone(config),
     getSchedule:date=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date))fail('Ngày chưa hợp lệ.');return {date,courts:clone(courts),slots:freeSlots(date),serverNow:iso(Date.now())};},
@@ -71,9 +71,10 @@
     logout:()=>{state.session=null;save(true);},
     register:input=>{
       const email=String(input.email||'').trim().toLowerCase();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Vui lòng nhập email sinh viên hợp lệ.');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Vui lòng nhập email hợp lệ.');
       if(state.users.some(u=>u.email===email||u.studentId.toLowerCase()===String(input.studentId).toLowerCase()))fail('Email hoặc StudentID đã có trong dữ liệu mẫu.');
       state.pendingRegistration={id:newId('registration'),fullName:String(input.fullName).trim(),displayName:String(input.fullName).trim().split(/\s+/).pop(),email,phone:String(input.phone).trim(),studentId:String(input.studentId).trim(),lastSentAt:iso(Date.now()),expiresAt:iso(Date.now()+600000),attempts:0,sends:1};
+      if(!config.emailVerificationRequired){const u={...state.pendingRegistration,id:newId('user'),verified:true,role:'USER'};state.users.push(u);state.wallets[u.id]={balance:0,reserved:0,transactions:[],topups:[],withdrawals:[]};state.session=u.id;state.pendingRegistration=null;save(true);return clone(u);}
       save();return clone(state.pendingRegistration);
     },
     getPendingRegistration:()=>clone(state.pendingRegistration),

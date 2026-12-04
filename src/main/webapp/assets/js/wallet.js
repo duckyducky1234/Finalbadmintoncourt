@@ -163,9 +163,11 @@
     if (typeof window.qrcode !== 'function') return '<div class="wallet-qr-unavailable muted">Chưa tải được QR minh họa.</div>';
     try {
       const qr = window.qrcode(0, 'M');
-      qr.addData(`DUCKY_COURT_DEMO_ONLY|${record.code || record.id}|${record.amount}`);
+      const demo=API.mode==='demo';
+      if(!demo&&!record.qrPayload)return '<p class="muted">Chưa có mã QR ngân hàng. Vui lòng liên hệ quản lý.</p>';
+      qr.addData(demo?`DUCKY_COURT_DEMO_ONLY|${record.code || record.id}|${record.amount}`:record.qrPayload);
       qr.make();
-      return `<img src="${escape(qr.createDataURL(6, 4))}" width="200" height="200" alt="QR minh họa, không dùng để chuyển tiền">`;
+      return `<img src="${escape(qr.createDataURL(6, 4))}" width="200" height="200" alt="${demo?'QR minh họa, không dùng để chuyển tiền':'QR chuyển khoản nạp ví'}">`;
     } catch (_) {
       return '<div class="wallet-qr-unavailable muted">Chưa tạo được QR minh họa.</div>';
     }
@@ -186,7 +188,8 @@
       details.innerHTML = `${header}<p class="${processed ? 'info-note' : 'wallet-expiry-note'}">${processed ? '✓ &nbsp; Khoản nạp đã được ghi nhận trong số dư ví.' : '◷ &nbsp; Yêu cầu đã hết hạn sau 24 giờ và không còn trong danh sách chờ. Bạn có thể tạo yêu cầu nạp mới.'}</p><p class="wallet-request-footer muted">${processed ? `Đã xử lí: ${escape(date(record.processedAt))}` : `Hạn xử lí: ${escape(date(record.expiresAt))}`}</p><button class="btn btn-ghost btn-block" type="button" data-wallet-topup-new>Tạo yêu cầu nạp khác</button>`;
       return;
     }
-    details.innerHTML = `${header}<div class="wallet-qr">${qrMarkup(record)}</div><p class="wallet-qr-caption muted">QR minh họa · Không chuyển tiền</p><dl class="wallet-bank-details"><div><dt>Ngân hàng nhận</dt><dd>Chưa cấu hình</dd></div><div><dt>Tài khoản nhận</dt><dd>Chưa cấu hình</dd></div></dl><button class="wallet-reference" type="button" data-wallet-copy-reference aria-label="Sao chép mã nội dung đối chiếu"><strong>${escape(record.code || record.id)}</strong><span aria-hidden="true">▢</span></button><p class="wallet-reference-help muted">Mỗi yêu cầu có một nội dung riêng để đối chiếu.</p><p class="wallet-expiry-note">ⓘ &nbsp; Đây là bước chuyển khoản mô phỏng. Nút bên dưới chỉ ghi nhận yêu cầu, không tự cộng số dư.</p><p class="error-note wallet-form-error" id="wallet-topup-detail-error" hidden role="alert"></p><button class="btn btn-primary btn-block" type="button" data-wallet-report-topup ${record.reportedAt ? 'disabled' : ''}>${record.reportedAt ? '✓ Đã báo · Chờ Admin xác nhận' : '▤ Tôi đã chuyển khoản'}</button><p class="wallet-request-footer muted">Hạn xử lí: ${escape(date(record.expiresAt))}<br>Yêu cầu chưa xử lí sẽ được xóa sau 24 giờ.</p><button class="wallet-text-button wallet-new-request" type="button" data-wallet-topup-new>Tạo yêu cầu nạp khác →</button>`;
+    const demo=API.mode==='demo';
+    details.innerHTML = `${header}<div class="wallet-qr">${qrMarkup(record)}</div><p class="wallet-qr-caption muted">${demo?'QR minh họa · Không chuyển tiền':'Quét bằng ứng dụng ngân hàng và kiểm tra người nhận'}</p><dl class="wallet-bank-details"><div><dt>Ngân hàng nhận</dt><dd>${escape(demo?'Chưa cấu hình':record.bankName||record.bankBin||'Chưa cấu hình')}</dd></div><div><dt>Tài khoản nhận</dt><dd>${escape(demo?'Chưa cấu hình':record.accountNumber||'Chưa cấu hình')}</dd></div>${!demo?`<div><dt>Chủ tài khoản</dt><dd>${escape(record.accountName)}</dd></div>`:''}</dl><button class="wallet-reference" type="button" data-wallet-copy-reference aria-label="Sao chép mã nội dung đối chiếu"><strong>${escape(record.code || record.id)}</strong><span aria-hidden="true">▢</span></button><p class="wallet-reference-help muted">Mỗi yêu cầu có một nội dung riêng để đối chiếu.</p><p class="wallet-expiry-note">ⓘ &nbsp; ${demo?'Đây là bước chuyển khoản mô phỏng. ':''}Nút bên dưới chỉ ghi nhận thông báo chuyển khoản, không tự cộng số dư. Admin đối chiếu tiền thực nhận trước khi duyệt.</p><p class="error-note wallet-form-error" id="wallet-topup-detail-error" hidden role="alert"></p><button class="btn btn-primary btn-block" type="button" data-wallet-report-topup ${record.reportedAt ? 'disabled' : ''}>${record.reportedAt ? '✓ Đã báo · Chờ Admin xác nhận' : '▤ Tôi đã chuyển khoản'}</button><p class="wallet-request-footer muted">Hạn xử lí: ${escape(date(record.expiresAt))}<br>Yêu cầu chưa xử lí sẽ được xóa sau 24 giờ.</p><button class="wallet-text-button wallet-new-request" type="button" data-wallet-topup-new>Tạo yêu cầu nạp khác →</button>`;
   }
 
   async function openTopup(id) {
@@ -236,6 +239,7 @@
   }
 
   function setBusy(form, busy, label) {
+    form.setAttribute('aria-busy',String(busy));
     const button = form.querySelector('[type="submit"]');
     button.disabled = busy;
     if (busy) {
@@ -247,6 +251,7 @@
   }
 
   async function submitTopup(form) {
+    if(form.getAttribute('aria-busy')==='true')return;
     formError(form);
     const raw = form.elements.amount.value.trim();
     const amount = Number(raw);
@@ -257,7 +262,9 @@
     }
     setBusy(form, true, 'Đang tạo yêu cầu…');
     try {
-      topupSnapshot = await API.createTopup(amount);
+      if(form.dataset.requestAmount!==raw){form.dataset.requestKey=API.requestKey();form.dataset.requestAmount=raw;}
+      topupSnapshot = await API.createTopup(amount,form.dataset.requestKey);
+      delete form.dataset.requestKey;delete form.dataset.requestAmount;
       renderTopupDetails();
       await refresh().catch(() => {});
       D.notify('Đã tạo yêu cầu nạp tiền. Số dư chỉ cập nhật sau khi Admin xác nhận.');
@@ -287,6 +294,7 @@
   }
 
   async function submitWithdrawal(form) {
+    if(form.getAttribute('aria-busy')==='true')return;
     formError(form);
     const raw = form.elements.amount.value.trim();
     const amount = Number(raw);
@@ -315,7 +323,10 @@
     }
     setBusy(form, true, 'Đang gửi yêu cầu…');
     try {
-      await API.createWithdrawal({ amount, bankCode, accountNumber, accountName });
+      const fingerprint=JSON.stringify([amount,bankCode,accountNumber,accountName]);
+      if(form.dataset.fingerprint!==fingerprint){form.dataset.requestKey=API.requestKey();form.dataset.fingerprint=fingerprint;}
+      await API.createWithdrawal({ amount, bankCode, accountNumber, accountName, requestKey:form.dataset.requestKey });
+      delete form.dataset.requestKey;delete form.dataset.fingerprint;
       activeTab = 'withdrawals';
       D.closeModal('withdrawal-dialog');
       await refresh().catch(() => {});
