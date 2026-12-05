@@ -14,13 +14,11 @@ class AuthServiceTest extends DatabaseFixture {
   @BeforeEach
   void emailDomain() {
     System.setProperty("EMAIL_VERIFICATION_REQUIRED", "true");
-    System.setProperty("STUDENT_EMAIL_DOMAINS", "student.vgu.edu.vn");
   }
 
   @AfterEach
   void clearEmailDomain() {
     System.clearProperty("EMAIL_VERIFICATION_REQUIRED");
-    System.clearProperty("STUDENT_EMAIL_DOMAINS");
   }
 
   private Map<String, Object> form(String suffix) {
@@ -44,7 +42,6 @@ class AuthServiceTest extends DatabaseFixture {
     for (String domain : java.util.List.of("gmail.com", "outlook.com", "yahoo.com")) {
       Map<String, Object> input = new HashMap<>(form(domain.replace(".", "")));
       input.put("email", "player@" + domain);
-      input.remove("studentId");
       Map<String, Object> pending = context.auth().register(input);
       String id = String.valueOf(pending.get("id"));
       String originalCode = otp.get();
@@ -93,7 +90,6 @@ class AuthServiceTest extends DatabaseFixture {
 
   @Test
   void verificationConsumesCodeAndLoginUsesSaltedPassword() {
-    System.setProperty("STUDENT_EMAIL_DOMAINS", "student.vgu.edu.vn");
     try {
       AtomicReference<String> code = new AtomicReference<>();
       AppContext context = new AppContext(new AppConfig(), (email, value) -> code.set(value));
@@ -113,13 +109,11 @@ class AuthServiceTest extends DatabaseFixture {
           context.auth().login("registration@student.vgu.edu.vn", "Password123!").get("id"));
       assertThrows(BusinessException.class, () -> context.auth().register(form("registration")));
     } finally {
-      System.clearProperty("STUDENT_EMAIL_DOMAINS");
     }
   }
 
   @Test
   void wrongAttemptsPersistAndBlockEvenCorrectSixthAttempt() throws Exception {
-    System.setProperty("STUDENT_EMAIL_DOMAINS", "student.vgu.edu.vn");
     try {
       AtomicReference<String> code = new AtomicReference<>();
       AppContext context = new AppContext(new AppConfig(), (email, value) -> code.set(value));
@@ -130,7 +124,6 @@ class AuthServiceTest extends DatabaseFixture {
       assertThrows(BusinessException.class, () -> context.auth().verify(id, code.get()));
       assertThrows(BusinessException.class, () -> context.auth().resend(id));
     } finally {
-      System.clearProperty("STUDENT_EMAIL_DOMAINS");
     }
   }
 

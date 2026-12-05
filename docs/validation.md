@@ -1,3 +1,5 @@
+> Cập nhật 05/12/2026: Student ID đã bị loại khỏi ứng dụng. Các mô tả bên dưới là lịch sử phiên bản cũ. Cột legacy chỉ được giữ để bảo toàn dữ liệu.
+
 # Kết quả kiểm tra — 02/12/2026
 
 ## Hiện tại: đăng ký không OTP, mọi email hợp lệ — 04/12/2026

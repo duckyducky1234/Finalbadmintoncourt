@@ -1,3 +1,5 @@
+> Cập nhật 05/12/2026: Student ID đã bị loại khỏi ứng dụng. Các mô tả bên dưới là lịch sử phiên bản cũ. Cột legacy chỉ được giữ để bảo toàn dữ liệu.
+
 # Admin và dữ liệu mẫu trên Neon
 
 **Cập nhật ID:** đã đổi 80 ID người dùng/booking/vé sang UUID và cập nhật đồng bộ các khóa ngoại. Token QR, mật khẩu, số dư và giờ đặt giữ nguyên. Dấu nhận diện bộ dữ liệu nằm trong lý do giao dịch và reference `ducky-demo-v1-credit-*` của bút toán cấp số dư, không còn ở ID. Điều kiện chống seed lặp dùng reference này.

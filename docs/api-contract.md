@@ -35,20 +35,20 @@ JSP không truy vấn database. Hộp thoại/scene lỗi dùng lại trang và 
 
 ## 3. Tài khoản và cấu hình
 
-Từ 04/12/2026: đăng ký email/mật khẩu chấp nhận mọi domain hợp lệ; `studentEmailDomains=[]`, `emailVerificationRequired=false`. POST register trả User đã kích hoạt và tạo session đăng nhập; không gửi SMTP hay tạo OTP. Khi bật EMAIL_VERIFICATION_REQUIRED=true, API trở về luồng đăng ký chờ xác minh. StudentID, số điện thoại, kiểm tra trùng và hash mật khẩu được giữ.
+Từ 04/12/2026: đăng ký email/mật khẩu chấp nhận mọi domain hợp lệ; `studentEmailDomains=[]`, `emailVerificationRequired=false`. POST register trả User đã kích hoạt và tạo session đăng nhập; không gửi SMTP hay tạo OTP. Khi bật EMAIL_VERIFICATION_REQUIRED=true, API trở về luồng đăng ký chờ xác minh. Số điện thoại, kiểm tra trùng email và hash mật khẩu được giữ; không nhận mã sinh viên.
 
 | Phương thức / đường dẫn | Dữ liệu gửi | `data` thành công |
 |---|---|---|
 | GET `/api/account` | Không | User đang đăng nhập hoặc `null` |
 | GET `/api/config` | Không | Cấu hình công khai: giờ hoạt động, giá, danh sách sân, domain email, chế độ demo |
-| POST `/api/auth/register` | `fullName, email, phone, studentId, password` | Yêu cầu xác minh; controller giữ ID trong session |
+| POST `/api/auth/register` | `fullName, email, phone, password` | Yêu cầu xác minh; controller giữ ID trong session |
 | GET `/api/auth/verification` | Không | Yêu cầu xác minh trong session hoặc `null` |
 | POST `/api/auth/verify-email` | `code` | User đã xác minh, tự đăng nhập |
 | POST `/api/auth/resend` | `{}` | Thông tin yêu cầu sau gửi lại mã |
 | POST `/api/auth/login` | `email, password` | User đã đăng nhập |
 | POST `/api/auth/logout` | `{}` | `null` |
 
-User công khai gồm `id, fullName, displayName, email, studentId, phone, verified, role`; không có password hash. Mã xác minh và mật khẩu không được trả về client. Giới hạn thử/gửi lại được kiểm tra tại Service, không chỉ đếm trên giao diện.
+User công khai gồm `id, fullName, displayName, email, phone, verified, role`; không có password hash. Mã xác minh và mật khẩu không được trả về client. Giới hạn thử/gửi lại được kiểm tra tại Service, không chỉ đếm trên giao diện.
 
 Nếu POST đăng nhập có mật khẩu đúng nhưng tài khoản chưa xác minh, response thành công có `data: {verificationRequired: true}` thay vì User. Server chỉ khôi phục `registrationId` trong session, không tạo phiên đăng nhập User. Frontend chuyển sang trang OTP; người dùng có thể dùng mã còn hạn hoặc gửi lại theo giới hạn hiện có. Luồng này xử lý trường hợp mất cookie/phiên sau khi đăng ký mà không tạo tài khoản trùng hoặc bỏ qua OTP.
 
@@ -65,7 +65,7 @@ Nếu POST đăng nhập có mật khẩu đúng nhưng tài khoản chưa xác 
 | GET `/api/ticket/qr` | `id` | Ảnh PNG mã QR; không dùng JSON envelope |
 | GET `/api/ticket/download` | `id` | PNG tải về; không dùng JSON envelope |
 
-Court có `id, code, name`. Slot công khai có `courtId, startHour, status` (FREE/PENDING/PAID). Booking dùng các trường `id, publicId, accountId, courtId, courtName, playDate, startHour, duration, total, hourlyPrice, status, fullName, studentId, createdAt, expiresAt, paidAt` cùng lý do hủy nếu có. Vé bổ sung `code, token`.
+Court có `id, code, name`. Slot công khai có `courtId, startHour, status` (FREE/PENDING/PAID). Booking dùng các trường `id, publicId, accountId, courtId, courtName, playDate, startHour, duration, total, hourlyPrice, status, fullName, createdAt, expiresAt, paidAt` cùng lý do hủy nếu có. Vé bổ sung `code, token`.
 
 Chọn nhiều giờ liên tiếp cùng sân và cùng ngày. Giá, hạn giữ, số dư và quyền sở hữu được quyết định ở server. Quá hạn không thể trả tiền dù giao diện vẫn đang hiện nút. Không có API cho User hủy booking đã thanh toán.
 

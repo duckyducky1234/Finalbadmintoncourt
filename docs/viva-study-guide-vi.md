@@ -6,7 +6,7 @@ Cập nhật 04/12/2026 theo mã nguồn trong `D:\Finalbadmintoncourt-main\Fina
 
 “Ducky Court là website đặt sân cầu lông. Người dùng đăng ký bằng email và mật khẩu, xem giờ trống, giữ sân trong 5 phút và thanh toán bằng ví để nhận vé QR. Admin xem lịch, kiểm tra vé và xử lý yêu cầu nạp/rút tiền. Project dùng Java 21, Jakarta Servlet/JSP, JavaScript và PostgreSQL lưu trên Neon; không dùng Spring Boot hay ORM. Em chia xử lý thành Presentation, Business và Data Access. Servlet nhận HTTP, Service kiểm tra nghiệp vụ, DAO dùng JDBC truy cập database. Các thao tác thay đổi tiền và booking chạy trong transaction để dữ liệu nhất quán.”
 
-Hiện đăng ký không yêu cầu OTP, không giới hạn đuôi email. Đây là đăng ký email/mật khẩu thông thường, không phải Google Sign-In. StudentID và số điện thoại vẫn là trường bắt buộc của form. Code OTP còn giữ để bật sau bằng cấu hình.
+Hiện đăng ký không yêu cầu OTP, không giới hạn đuôi email. Đây là đăng ký email/mật khẩu thông thường, không phải Google Sign-In. Chỉ số điện thoại còn bắt buộc; form không thu thập mã sinh viên. Code OTP còn giữ để bật sau bằng cấu hình.
 
 ## 2. Chỉ vào ảnh 3-tier và giải thích
 
@@ -45,7 +45,7 @@ Role.java chỉ có USER và ADMIN. Không có Host trong bản này. Admin khô
 
 `register.jsp → auth.js → api.js → RegisterServlet → AuthService → RegistrationValidator/UserDao/PasswordHasher → users + wallets`
 
-1. Form gửi họ tên, email, StudentID, điện thoại, mật khẩu.
+1. Form gửi họ tên, email, điện thoại, mật khẩu.
 2. Server kiểm tra định dạng và dữ liệu trùng; không chỉ tin JavaScript.
 3. Mật khẩu được băm PBKDF2-HMAC-SHA256 với salt ngẫu nhiên.
 4. User được tạo với role USER, tài khoản được kích hoạt, ví khởi đầu 0đ.

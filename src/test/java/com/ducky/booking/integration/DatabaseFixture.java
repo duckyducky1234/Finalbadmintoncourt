@@ -37,16 +37,15 @@ public abstract class DatabaseFixture {
         st.execute(Files.readString(Path.of("database", file)));
       try (var p =
           c.prepareStatement(
-              "INSERT INTO users(id,full_name,email,student_id,phone,password_hash,role,verified)"
-                  + " VALUES(?,?,?,?,?,?,?,true)")) {
+              "INSERT INTO users(id,full_name,email,phone,password_hash,role,verified)"
+                  + " VALUES(?,?,?,?,?,?,true)")) {
         for (String id : List.of(alice, bob, admin)) {
           p.setString(1, id);
           p.setString(2, id);
           p.setString(3, id + "@student.vgu.edu.vn");
-          p.setString(4, id);
-          p.setString(5, "0901234567");
-          p.setString(6, PasswordHasher.hash("TestingPassword123!"));
-          p.setString(7, id.equals(admin) ? "ADMIN" : "USER");
+          p.setString(4, "0901234567");
+          p.setString(5, PasswordHasher.hash("TestingPassword123!"));
+          p.setString(6, id.equals(admin) ? "ADMIN" : "USER");
           p.executeUpdate();
         }
       }

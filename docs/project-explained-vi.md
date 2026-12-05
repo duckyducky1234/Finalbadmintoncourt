@@ -293,7 +293,7 @@ Một booking 08:00, duration=2 có 2 booking_slots (8 và 9), một tổng ti�
 | File | Nhiệm vụ |
 |---|---|
 | `BookingValidator.java` | Kiểm tra ngày trong phạm vi cho phép, giờ hoạt động và thời lượng liên tiếp. |
-| `RegistrationValidator.java` | Kiểm tra tên, email sinh viên, mã sinh viên, điện thoại và mật khẩu. |
+| `RegistrationValidator.java` | Kiểm tra tên, email hợp lệ từ mọi domain, điện thoại và mật khẩu. |
 | `WalletValidator.java` | Kiểm tra số tiền và dữ liệu ngân hàng của yêu cầu ví. |
 
 ### src/main/resources

@@ -1,25 +1,25 @@
-README.md
-database/01_schema.sql
-src/main/java/com/ducky/booking/dao/BookingDao.java
-src/main/java/com/ducky/booking/dao/EmailVerificationDao.java
-src/main/java/com/ducky/booking/dao/UserDao.java
-src/main/java/com/ducky/booking/dto/AdminScheduleSlot.java
-src/main/java/com/ducky/booking/dto/SessionUser.java
-src/main/java/com/ducky/booking/model/User.java
-src/main/java/com/ducky/booking/service/AuthService.java
-src/main/java/com/ducky/booking/service/ScheduleService.java
-src/main/java/com/ducky/booking/setup/DemoDataSetup.java
-src/main/java/com/ducky/booking/validation/RegistrationValidator.java
-src/main/webapp/WEB-INF/views/admin/users.jsp
-src/main/webapp/WEB-INF/views/auth/register.jsp
-src/main/webapp/assets/js/admin/check-in.js
-src/main/webapp/assets/js/admin/schedule.js
-src/main/webapp/assets/js/admin/users.js
-src/main/webapp/assets/js/app.js
-src/main/webapp/assets/js/auth.js
-src/main/webapp/assets/js/demo.js
-src/main/webapp/assets/js/ticket.js
-src/test/java/com/ducky/booking/service/AuthServiceTest.java
-src/test/java/com/ducky/booking/validation/RegistrationValidatorTest.java
-database/migrations/005_remove_student_requirement.sql
-database/migrations/README.md
+  README.md
+  database/01_schema.sql
+  src/main/java/com/ducky/booking/dao/BookingDao.java
+  src/main/java/com/ducky/booking/dao/EmailVerificationDao.java
+  src/main/java/com/ducky/booking/dao/UserDao.java
+  src/main/java/com/ducky/booking/dto/AdminScheduleSlot.java
+  src/main/java/com/ducky/booking/dto/SessionUser.java
+  src/main/java/com/ducky/booking/model/User.java
+  src/main/java/com/ducky/booking/service/AuthService.java
+  src/main/java/com/ducky/booking/service/ScheduleService.java
+  src/main/java/com/ducky/booking/setup/DemoDataSetup.java
+  src/main/java/com/ducky/booking/validation/RegistrationValidator.java
+  src/main/webapp/WEB-INF/views/admin/users.jsp
+  src/main/webapp/WEB-INF/views/auth/register.jsp
+  src/main/webapp/assets/js/admin/check-in.js
+  src/main/webapp/assets/js/admin/schedule.js
+  src/main/webapp/assets/js/admin/users.js
+  src/main/webapp/assets/js/app.js
+  src/main/webapp/assets/js/auth.js
+  src/main/webapp/assets/js/demo.js
+  src/main/webapp/assets/js/ticket.js
+  src/test/java/com/ducky/booking/service/AuthServiceTest.java
+  src/test/java/com/ducky/booking/validation/RegistrationValidatorTest.java
+  database/migrations/005_remove_student_requirement.sql
+  database/migrations/README.md
