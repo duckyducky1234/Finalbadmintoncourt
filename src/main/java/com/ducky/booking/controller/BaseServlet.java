@@ -17,6 +17,7 @@ import java.util.*;
 public abstract class BaseServlet extends HttpServlet {
   public static final String APP_ATTRIBUTE = AppContext.class.getName();
   public static final String USER_ID = "userId";
+  public static final String AUTH_VERSION = "authVersion";
   public static final String REGISTRATION_ID = "registrationId";
   public static final String CSRF = "csrfToken";
   public static final ObjectMapper JSON = JsonUtil.MAPPER;
@@ -146,7 +147,10 @@ public abstract class BaseServlet extends HttpServlet {
     request.getSession();
     request.changeSessionId();
     request.getSession().setAttribute(USER_ID, user.get("id").toString());
+    request.getSession().setAttribute(AUTH_VERSION, user.remove("authVersion"));
     request.getSession().removeAttribute(REGISTRATION_ID);
+    request.getSession().removeAttribute("passwordResetChallenge");
+    request.getSession().removeAttribute("passwordResetGrant");
     CsrfTokenManager.rotate(request.getSession());
   }
 

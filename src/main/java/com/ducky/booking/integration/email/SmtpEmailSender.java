@@ -14,6 +14,15 @@ public final class SmtpEmailSender implements EmailSender {
   }
 
   public void sendVerification(String email, String code) {
+    send(email, code, false);
+  }
+
+  @Override
+  public void sendPasswordReset(String email, String code) {
+    send(email, code, true);
+  }
+
+  private void send(String email, String code, boolean reset) {
     String host = config.get("SMTP_HOST", ""), from = config.get("SMTP_FROM", "");
     if (host.isBlank() || from.isBlank())
       throw new BusinessException("EMAIL_NOT_CONFIGURED", "Chưa cấu hình máy chủ gửi email.", 503);
@@ -40,14 +49,14 @@ public final class SmtpEmailSender implements EmailSender {
       MimeMessage message = new MimeMessage(session);
       message.setFrom(new InternetAddress(from));
       message.setRecipient(Message.RecipientType.TO, new InternetAddress(email));
-      message.setSubject("Ducky Court - Mã xác minh email", "UTF-8");
+      message.setSubject(reset ? "Ducky Court - Đặt lại mật khẩu" : "Ducky Court - Mã xác minh email", "UTF-8");
       message.setText(
-          "Mã xác minh của bạn: "
+          (reset ? "Mã đặt lại mật khẩu của bạn: " : "Mã xác minh của bạn: ")
               + code
               + "\nMã có hiệu lực 10 phút. Không chia sẻ mã này với người khác.",
           "UTF-8");
       try (var template = getClass().getResourceAsStream("/email/verification-email.html")) {
-        if (template != null) {
+        if (template != null && !reset) {
           String html = new String(template.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
           message.setContent(html.replace("{{CODE}}", code), "text/html; charset=UTF-8");
         }

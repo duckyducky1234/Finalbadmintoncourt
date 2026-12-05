@@ -133,6 +133,9 @@
   }
 
   function bindLogin() {
+    if (new URLSearchParams(location.search).get("passwordReset") === "success") {
+      page.querySelector("#password-reset-success").hidden = false;
+    }
     const form = page.querySelector("#login-form");
     const demoButton = page.querySelector("[data-use-demo]");
     form.addEventListener("submit", async (event) => {

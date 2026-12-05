@@ -8,6 +8,7 @@ public final class AppContext implements AutoCloseable {
   private final AppConfig config;
   private final JdbcTransactionManager tx;
   private final AuthService auth;
+  private final PasswordResetService passwordResets;
   private final UserService users;
   private final ScheduleService schedule;
   private final BookingService bookings;
@@ -23,16 +24,23 @@ public AppContext(AppConfig config) {
         "BREVO".equalsIgnoreCase(
             config.get("EMAIL_PROVIDER", "SMTP")
         )
-            ? new BrevoEmailSender(config)
+            ? brevo(config)
             : new SmtpEmailSender(config)
     );
 }
+
+  private static EmailSender brevo(AppConfig config) {
+    EmailSender sender = new BrevoEmailSender(config);
+    return config.bool("SMTP_FALLBACK_ENABLED", false)
+        ? new FallbackEmailSender(sender, new SmtpEmailSender(config)) : sender;
+  }
 
 
   public AppContext(AppConfig config, EmailSender mail) {
     this.config = config;
     tx = new JdbcTransactionManager(new DatabaseConnection(config));
     auth = new AuthService(tx, config, mail);
+    passwordResets = new PasswordResetService(tx, mail);
     users = new UserService(tx);
     schedule = new ScheduleService(tx, config);
     bookings = new BookingService(tx, config);
@@ -48,6 +56,10 @@ public AppContext(AppConfig config) {
 
   public AuthService auth() {
     return auth;
+  }
+
+  public PasswordResetService passwordResets() {
+    return passwordResets;
   }
 
   public UserService users() {
@@ -95,7 +107,8 @@ public AppContext(AppConfig config) {
   public void cleanup() {
     bookings.cleanup();
     topups.cleanup();
+    passwordResets.cleanup();
   }
 
-  public void close() {}
+  public void close() { passwordResets.close(); }
 }

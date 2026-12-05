@@ -71,7 +71,7 @@ public final class AuthService extends ServiceSupport {
             );
 
             if (!verificationRequired) {
-                return publicUser(users.find(c, id));
+                return authenticatedUser(users.find(c, id));
             }
 
             codes.insert(
@@ -112,7 +112,7 @@ public final class AuthService extends ServiceSupport {
             return tx.transaction(c -> {
                 users.verify(c, String.valueOf(u.get("id")));
 
-                return publicUser(
+                return authenticatedUser(
                         users.find(c, String.valueOf(u.get("id")))
                 );
             });
@@ -126,7 +126,7 @@ public final class AuthService extends ServiceSupport {
             );
         }
 
-        return publicUser(u);
+        return authenticatedUser(u);
     }
 
     // RESUME EMAIL VERIFICATION
@@ -235,7 +235,7 @@ public final class AuthService extends ServiceSupport {
                     String.valueOf(p.get("accountId"))
             );
 
-            return publicUser(
+            return authenticatedUser(
                     users.find(
                             c,
                             String.valueOf(p.get("accountId"))
@@ -308,6 +308,21 @@ public final class AuthService extends ServiceSupport {
         out.remove("accountId");
 
         return out;
+    }
+
+    private Map<String, Object> authenticatedUser(Map<String, Object> row) {
+        Map<String, Object> user = publicUser(row);
+        user.put("authVersion", row.get("authVersion"));
+        return user;
+    }
+
+    public boolean sessionValid(String id, Object version) {
+        if (!(version instanceof Number number)) return false;
+        return tx.read(c -> {
+            Map<String, Object> user = users.find(c, id);
+            return user != null && Boolean.TRUE.equals(user.get("verified"))
+                    && number.longValue() == ((Number) user.get("authVersion")).longValue();
+        });
     }
 
     // BOOTSTRAP ADMIN

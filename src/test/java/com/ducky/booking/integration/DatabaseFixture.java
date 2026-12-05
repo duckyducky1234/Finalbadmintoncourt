@@ -57,6 +57,7 @@ public abstract class DatabaseFixture {
 
   @AfterEach
   void cleanup() throws Exception {
+    if (app != null) app.close();
     if (schema == null) return;
     if (!schema.matches("ducky_it_[a-f0-9]{32}"))
       throw new IllegalStateException("Unsafe test schema");

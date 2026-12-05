@@ -39,6 +39,15 @@ public final class BrevoEmailSender implements EmailSender {
 
     @Override
     public void sendVerification(String email, String code) {
+        send(email, code, false);
+    }
+
+    @Override
+    public void sendPasswordReset(String email, String code) {
+        send(email, code, true);
+    }
+
+    private void send(String email, String code, boolean reset) {
 
         String apiKey = config.get("BREVO_API_KEY", "");
         String sender = config.get("BREVO_FROM", "");
@@ -69,9 +78,9 @@ public final class BrevoEmailSender implements EmailSender {
                             Map.of("email", email)
                     ),
                     "subject",
-                    "Ducky Court - Ma xac minh email",
+                    reset ? "Ducky Court - Đặt lại mật khẩu" : "Ducky Court - Ma xac minh email",
                     "textContent",
-                    "Ma xac minh cua ban: " + code
+                    (reset ? "Mã đặt lại mật khẩu của bạn: " : "Ma xac minh cua ban: ") + code
                             + "\nMa co hieu luc 10 phut."
                             + "\nKhong chia se ma nay."
             );
@@ -102,26 +111,9 @@ public final class BrevoEmailSender implements EmailSender {
 
 
 if (status != 201) {
-    try {
-        var errorJson = JSON.readTree(response.body());
-
-        String errorCode = errorJson.path("code").asText("unknown");
-        String errorMessage = errorJson.path("message").asText("unknown");
-
-        // Limit log length and remove control characters
-        errorCode = errorCode.replaceAll("[\\r\\n\\t]", " ");
-        errorMessage = errorMessage.replaceAll("[\\r\\n\\t]", " ");
-
-        LOGGER.warning(
-            "BREVO_API_ERROR: HTTP " + status
-            + " | code=" + errorCode.substring(0, Math.min(100, errorCode.length()))
-            + " | message=" + errorMessage.substring(0, Math.min(300, errorMessage.length()))
-        );
-    } catch (Exception ignored) {
-        LOGGER.warning("BREVO_API_ERROR: HTTP " + status);
-    }
+    // Provider error bodies may echo request content; never log them.
+    LOGGER.warning("BREVO_API_ERROR: HTTP " + status);
 }
-
 
             LOGGER.info(
                     "BREVO_RESPONSE: HTTP " + status

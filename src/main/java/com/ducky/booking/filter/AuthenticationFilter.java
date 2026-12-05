@@ -16,6 +16,10 @@ public final class AuthenticationFilter implements Filter {
           "/home",
           "/schedule",
           "/auth/login",
+          "/auth/forgot-password",
+          "/api/auth/forgot-password",
+          "/api/auth/reset-verify",
+          "/api/auth/reset-password",
           "/auth/register",
           "/auth/verify-email",
           "/api/account",
@@ -33,6 +37,17 @@ public final class AuthenticationFilter implements Filter {
     HttpServletRequest req = (HttpServletRequest) request;
     HttpServletResponse res = (HttpServletResponse) response;
     String path = req.getServletPath();
+    if (!path.startsWith("/assets/")) {
+      HttpSession existing = req.getSession(false);
+      Object existingId = existing == null ? null : existing.getAttribute(BaseServlet.USER_ID);
+      if (existingId != null) {
+        AppContext context = (AppContext) req.getServletContext().getAttribute(BaseServlet.APP_ATTRIBUTE);
+        if (context == null) throw new BusinessException("SERVICE_UNAVAILABLE", "Ứng dụng chưa sẵn sàng.", 503);
+        if (!context.auth().sessionValid(existingId.toString(), existing.getAttribute(BaseServlet.AUTH_VERSION))) {
+          existing.invalidate();
+        }
+      }
+    }
     if (path.startsWith("/assets/") || PUBLIC.contains(path)) {
       chain.doFilter(req, res);
       return;

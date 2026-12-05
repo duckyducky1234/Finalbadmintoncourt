@@ -63,7 +63,7 @@ Chuyển khoản thật vào ngân hàng, không vào ví Admin. User bấm báo
 
 Để demo không chuyển tiền thật, Admin có thể dùng chức năng điều chỉnh ví, ghi rõ lý do “Nạp số dư mô phỏng để demo”. Không dùng thao tác này để khẳng định có tiền thật. Có thể tạo bộ dữ liệu mẫu trên database demo riêng bằng `scripts/seed-demo.ps1` sau khi đặt `DEMO_ACCOUNT_PASSWORD` riêng trong môi trường. Không dùng dữ liệu mẫu làm doanh thu thực.
 
-`EMAIL_VERIFICATION_REQUIRED=false` là chế độ hiện tại, không cần SMTP. Muốn bật OTP cho đăng ký mới, đặt true và điền SMTP. Mã nguồn OTP được giữ có chủ đích.
+`EMAIL_VERIFICATION_REQUIRED` điều khiển OTP đăng ký. Đặt `true` và cấu hình Brevo HTTPS hoặc SMTP để xác minh đăng ký bằng email. Quên mật khẩu luôn cần OTP, không phụ thuộc cờ này.
 
 ## 4. Kiểm thử
 
@@ -95,3 +95,42 @@ Giới hạn: chưa triển khai HTTPS công khai, chưa xác nhận camera vậ
 ## Migration bỏ Student ID
 
 Xem database/migrations/README.md và 005_remove_student_requirement.sql. Không chạy tự động trên Neon; giữ cột cũ nullable để bảo toàn dữ liệu. Đăng ký mới không đọc/ghi cột này. Brevo HTTPS và SMTP dự phòng vẫn giữ nguyên theo EMAIL_PROVIDER.
+
+## Quên mật khẩu bằng OTP (USER)
+
+- Trang: `/auth/forgot-password`, mở từ liên kết **Quên mật khẩu?** ở trang đăng nhập.
+- Backend: `PasswordResetServlet → PasswordResetService → PasswordResetDao/UserDao → PostgreSQL`.
+- Chỉ USER đã xác minh được nhận mã. ADMIN, email không tồn tại và tài khoản chưa xác minh đều nhận cùng thông báo chung; không sửa/xóa các tài khoản này.
+- OTP gồm 6 chữ số, lưu PBKDF2 hash, hạn 10 phút, tối đa 5 lần sai. Mã mới thay mã cũ. Gửi lại cách nhau ít nhất 60 giây; tối đa 5 yêu cầu/email/giờ và 20 yêu cầu/IP/giờ. Các bucket nằm trong database nên áp dụng giữa nhiều instance.
+- Sau xác minh, mã bị tiêu thụ. Quyền reset ngẫu nhiên 256-bit giữ trong session server; database chỉ lưu SHA-256, hạn 5 phút. Client không nhận quyền này và không thể dùng `verified=true` để đổi mật khẩu.
+- Transaction khóa user rồi bản ghi reset, kiểm tra lại USER/verified, cập nhật PBKDF2 password hash, tăng `auth_version`, xóa quyền reset. Phiên cũ bị vô hiệu ở request kế tiếp, kể cả `/api/account`. Request đã được xử lý trước lúc đổi mật khẩu không bị hủy ngược.
+- Không thay luồng ví, booking, QR hoặc phê duyệt thủ công. Không tạo ví nhận tiền cho ADMIN.
+
+### Cài đặt / nâng cấp
+
+1. Database hiện có: đọc preflight trong `database/migrations/006_password_reset.sql`, chọn đúng DATABASE_SCHEMA rồi chạy phần migration sau khi tự kiểm tra. **Chưa chạy script này trên Neon production**. Đây là migration bổ sung, không xóa dữ liệu nghiệp vụ. Database mới dùng `database/01_schema.sql` như bình thường.
+2. Migration phải có trước khi chạy bản code mới vì UserDao đọc `auth_version`. Phiên đăng nhập từ phiên bản cũ chưa có version sẽ yêu cầu đăng nhập lại.
+3. Brevo: giữ `EMAIL_PROVIDER=BREVO`, `BREVO_API_KEY`, `BREVO_FROM` trong môi trường riêng. Sender phải được xác minh tại Brevo. Không đưa khóa vào source/Git.
+4. Gmail SMTP dự phòng: cấu hình `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_STARTTLS=true`, `SMTP_SSL=false`, `SMTP_FROM`, `SMTP_USER`, `SMTP_PASSWORD` (App Password). Bật `SMTP_FALLBACK_ENABLED=true` để tự thử SMTP khi Brevo lỗi. Mặc định false, không tự sửa `.env`. Render có thể chặn SMTP; Brevo HTTPS vẫn là đường chính.
+5. Email reset chạy trên hàng đợi giới hạn trong bộ nhớ để thời gian phản hồi không phụ thuộc việc địa chỉ có tài khoản. Nếu gửi thất bại, hàng đợi đầy hoặc ứng dụng restart trước lúc gửi, người dùng yêu cầu lại sau cooldown. Không cam kết giao email khi server/provider mất kết nối. Không ghi OTP/nội dung email vào log.
+6. HTTP IP lấy từ `request.getRemoteAddr()`. Khi chạy sau reverse proxy, quản trị cấu hình Tomcat RemoteIpValve với **đúng dải proxy tin cậy** để nhận IP người dùng. Không tin trực tiếp X-Forwarded-For do client gửi và không dùng danh sách tin cậy `.*`. Nếu chưa cấu hình, các khách cùng proxy có thể dùng chung giới hạn 20/giờ.
+7. Dùng HTTPS và `COOKIE_SECURE=true` khi triển khai online. Không cần thay khóa/mật khẩu hiện có cho thay đổi này.
+
+### API reset
+
+Cả ba endpoint đều POST JSON, cùng origin, có cookie session và `X-CSRF-Token`:
+
+| Endpoint | Body | Kết quả |
+| --- | --- | --- |
+| `/api/auth/forgot-password` | `email` | Thông báo chung; cũng dùng để gửi lại mã |
+| `/api/auth/reset-verify` | `code` | Quyền reset lưu phía server; xoay session ID/CSRF |
+| `/api/auth/reset-password` | `password`, `confirmPassword` | Tiêu thụ quyền, thu hồi phiên cũ, UI chuyển về login |
+
+### Kiểm tra thủ công trước khi đưa online
+
+- Chạy migration trên database thử trước; kiểm tra địa chỉ/schema khớp cấu hình ứng dụng.
+- Dùng USER đã xác minh và email bạn kiểm soát: yêu cầu mã, kiểm tra inbox/spam, nhập OTP rồi đổi mật khẩu. Mật khẩu cũ phải thất bại, mật khẩu mới đăng nhập được.
+- Giữ một trình duyệt khác đang đăng nhập USER đó: sau reset, request ví/lịch sử phải yêu cầu đăng nhập lại.
+- Thử email ADMIN, chưa đăng ký, chưa xác minh: cùng thông báo chung, không gửi OTP/reset ADMIN. ADMIN vẫn đăng nhập được bằng mật khẩu hiện tại.
+- Thử mã sai 5 lần, mã hết 10 phút, gửi lại trước 60 giây, mã cũ sau resend, quyền reset quá 5 phút và replay sau thành công.
+- Kiểm tra mobile/desktop, CSRF, và nếu dùng fallback thì thử trên môi trường staging với SMTP thật. Các test tự động dùng email giả lập và PostgreSQL local, không gửi Brevo thật.

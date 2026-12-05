@@ -5,7 +5,12 @@ import java.util.*;
 
 public final class UserDao {
   public static final String FIELDS =
-      "u.id,u.full_name,u.email,u.phone,u.role,u.verified";
+      "u.id,u.full_name,u.email,u.phone,u.role,u.verified,u.auth_version";
+
+  public int resetPassword(Connection c, String id, String hash) throws SQLException {
+    return Sql.update(c, "UPDATE users SET password_hash=?, auth_version=auth_version+1"
+        + " WHERE id=? AND role='USER' AND verified=true", hash, id);
+  }
 
   public Map<String, Object> find(Connection c, String id) throws SQLException {
     return Sql.one(c, "SELECT " + FIELDS + " FROM users u WHERE u.id=?", id);

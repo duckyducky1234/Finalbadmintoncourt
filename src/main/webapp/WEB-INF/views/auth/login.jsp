@@ -14,6 +14,7 @@
         <p>Đăng nhập để tiếp tục những cuộc hẹn trên sân.</p>
       </div>
       <form id="login-form" class="auth-form" method="post" novalidate>
+        <p class="info-note" id="password-reset-success" role="status" hidden>Đổi mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.</p>
         <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
         <div class="field">
           <label class="field-label" for="login-email">Email</label>
@@ -26,6 +27,7 @@
             <button class="auth-password-toggle" type="button" data-password-toggle="login-password" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
           </div>
         </div>
+        <a class="text-button" href="${pageContext.request.contextPath}/auth/forgot-password">Quên mật khẩu?</a>
         <p class="error-note auth-form-error" data-form-error role="alert" aria-live="polite" hidden></p>
         <button class="btn btn-primary btn-block" type="submit"><span data-button-label>Đăng nhập</span><span aria-hidden="true">→</span></button>
         <button class="btn btn-ghost btn-block auth-demo-button" type="button" data-use-demo>Dùng tài khoản mẫu Ducky</button>

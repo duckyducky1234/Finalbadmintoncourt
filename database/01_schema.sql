@@ -49,3 +49,20 @@ CREATE TABLE IF NOT EXISTS tickets (
  scan_count integer NOT NULL DEFAULT 0, last_scanned_at timestamptz
 );
 
+
+-- Password reset uses separate OTPs and server-side session revocation.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_version bigint NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS password_resets (
+ account_id text PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ challenge_id text NOT NULL UNIQUE, code_hash text,
+ expires_at timestamptz NOT NULL, attempts integer NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5),
+ grant_hash text, grant_expires_at timestamptz,
+ CHECK ((grant_hash IS NULL) = (grant_expires_at IS NULL)),
+ CHECK (code_hash IS NULL OR grant_hash IS NULL)
+);
+CREATE TABLE IF NOT EXISTS password_reset_limits (
+ bucket_key text PRIMARY KEY, window_start timestamptz NOT NULL,
+ requests integer NOT NULL CHECK (requests > 0), last_request timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS password_resets_expiry ON password_resets(expires_at);
+CREATE INDEX IF NOT EXISTS password_reset_limits_expiry ON password_reset_limits(last_request);
