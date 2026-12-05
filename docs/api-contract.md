@@ -35,7 +35,7 @@ JSP không truy vấn database. Hộp thoại/scene lỗi dùng lại trang và 
 
 ## 3. Tài khoản và cấu hình
 
-Từ 04/12/2026: đăng ký email/mật khẩu chấp nhận mọi domain hợp lệ; `studentEmailDomains=[]`, `emailVerificationRequired=false`. POST register trả User đã kích hoạt và tạo session đăng nhập; không gửi SMTP hay tạo OTP. Khi bật EMAIL_VERIFICATION_REQUIRED=true, API trở về luồng đăng ký chờ xác minh. Số điện thoại, kiểm tra trùng email và hash mật khẩu được giữ; không nhận mã sinh viên.
+Từ 04/12/2026: đăng ký email/mật khẩu chấp nhận mọi domain hợp lệ; `emailVerificationRequired=false`. POST register trả User đã kích hoạt và tạo session đăng nhập; không gửi SMTP hay tạo OTP. Khi bật EMAIL_VERIFICATION_REQUIRED=true, API trở về luồng đăng ký chờ xác minh. Số điện thoại, kiểm tra trùng email và hash mật khẩu được giữ.
 
 | Phương thức / đường dẫn | Dữ liệu gửi | `data` thành công |
 |---|---|---|

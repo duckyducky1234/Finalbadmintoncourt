@@ -192,6 +192,6 @@ class PasswordResetServiceTest extends DatabaseFixture {
     sql("DROP TABLE password_resets; DROP TABLE password_reset_limits; ALTER TABLE users DROP COLUMN auth_version");
     sql(migration); sql(migration);
     assertEquals(3, scalar("SELECT count(*) FROM users"));
-    assertEquals(3, scalar("SELECT count(*) FROM wallets"));
+    assertEquals(2, scalar("SELECT count(*) FROM wallets"));
   }
 }

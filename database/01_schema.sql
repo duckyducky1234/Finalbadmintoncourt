@@ -1,7 +1,7 @@
 -- Run once in the selected application schema. Never drops existing tables.
 CREATE TABLE IF NOT EXISTS users (
  id text PRIMARY KEY, full_name varchar(120) NOT NULL, email varchar(254) NOT NULL UNIQUE,
- student_id varchar(40), phone varchar(30), password_hash text NOT NULL, role varchar(10) NOT NULL CHECK(role IN ('USER','ADMIN')),
+ phone varchar(30), password_hash text NOT NULL, role varchar(10) NOT NULL CHECK(role IN ('USER','ADMIN')),
  verified boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS email_verifications (

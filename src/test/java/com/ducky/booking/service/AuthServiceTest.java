@@ -36,7 +36,7 @@ class AuthServiceTest extends DatabaseFixture {
   }
 
   @Test
-  void publicRegistrationWithoutStudentIdPreservesPendingPasswordOnDuplicate() {
+  void publicRegistrationPreservesPendingPasswordOnDuplicate() {
     java.util.concurrent.atomic.AtomicReference<String> otp = new java.util.concurrent.atomic.AtomicReference<>();
     AppContext context = new AppContext(new AppConfig(), (email, code) -> otp.set(code));
     for (String domain : java.util.List.of("gmail.com", "outlook.com", "yahoo.com")) {
@@ -170,6 +170,6 @@ class AuthServiceTest extends DatabaseFixture {
     assertEquals(
         0, scalar("SELECT count(*) FROM users WHERE email='mailfailure@student.vgu.edu.vn'"));
     assertEquals(0, scalar("SELECT count(*) FROM email_verifications"));
-    assertEquals(3, scalar("SELECT count(*) FROM wallets"));
+    assertEquals(2, scalar("SELECT count(*) FROM wallets"));
   }
 }

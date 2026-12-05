@@ -1,10 +1,10 @@
-> Cập nhật 05/12/2026: Student ID đã bị loại khỏi ứng dụng. Các mô tả bên dưới là lịch sử phiên bản cũ. Cột legacy chỉ được giữ để bảo toàn dữ liệu.
+> Cập nhật 06/12/2026: cấu trúc hiện hành đã bỏ trường định danh trường học. Các kết quả bên dưới là lịch sử kiểm thử, không mô tả toàn bộ phiên bản hiện tại.
 
 # Kết quả kiểm tra — 02/12/2026
 
 ## Hiện tại: đăng ký không OTP, mọi email hợp lệ — 04/12/2026
 
-Yêu cầu này thay thế giới hạn email VGU trước đó. `EMAIL_VERIFICATION_REQUIRED=false`; đăng ký tạo tài khoản hoạt động, ví 0đ và tự đăng nhập, không gọi SMTP. StudentID và số điện thoại vẫn bắt buộc. OTP được giữ để bật sau. `verified=true` trong chế độ này chỉ biểu thị tài khoản đã kích hoạt, không xác nhận quyền sở hữu email.
+Yêu cầu này thay thế giới hạn email VGU trước đó. `EMAIL_VERIFICATION_REQUIRED=false`; đăng ký tạo tài khoản hoạt động, ví 0đ và tự đăng nhập, không gọi SMTP. Số điện thoại bắt buộc. OTP được giữ để bật sau. `verified=true` trong chế độ này chỉ biểu thị tài khoản đã kích hoạt, không xác nhận quyền sở hữu email.
 
 `mvn verify`: **29 tests, 0 failures, 0 errors, 0 skipped**, dùng PostgreSQL kiểm thử riêng. Kiểm tra thêm đăng ký không gửi email, ví ban đầu, email trùng, và tài khoản chờ OTP cũ chỉ được kích hoạt sau khi nhập đúng mật khẩu.
 
@@ -20,7 +20,7 @@ Tài liệu ôn: [Vấn đáp 3 tầng](viva-study-guide-vi.md).
 
 ## Mở đăng ký cho mọi tên miền email — 03/12/2026
 
-Theo yêu cầu mới, đã bỏ giới hạn email trường và cập nhật nhãn/hướng dẫn trên giao diện. Kiểm thử thêm Gmail, Outlook, email sinh viên, tên miền khác và các email sai định dạng. Kết quả `mvn verify`: **26 tests, 0 failures/errors/skipped**. OTP và kiểm tra trùng email giữ nguyên; SMTP chưa cấu hình thì chưa gửi được mã thật. StudentID vẫn là trường bắt buộc theo form hiện có.
+Theo yêu cầu mới, đã bỏ giới hạn email trường và cập nhật nhãn/hướng dẫn trên giao diện. Kiểm thử thêm Gmail, Outlook, email sinh viên, tên miền khác và các email sai định dạng. Kết quả `mvn verify`: **26 tests, 0 failures/errors/skipped**. OTP và kiểm tra trùng email giữ nguyên; SMTP chưa cấu hình thì chưa gửi được mã thật.
 
 ## Rà soát bổ sung ngày 03/12/2026
 

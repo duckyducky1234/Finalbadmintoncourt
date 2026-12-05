@@ -45,7 +45,7 @@ public final class UserDao {
         hash,
         role,
         verified);
-    Sql.update(c, "INSERT INTO wallets(account_id) VALUES(?)", id);
+    if ("USER".equals(role)) Sql.update(c, "INSERT INTO wallets(account_id) VALUES(?)", id);
   }
 
   public void verify(Connection c, String id) throws SQLException {
@@ -58,7 +58,8 @@ public final class UserDao {
         c,
         "SELECT "
             + FIELDS
-            + ",w.balance,w.reserved,w.balance-w.reserved AS available FROM users u JOIN wallets w"
+            + ",coalesce(w.balance,0) AS balance,coalesce(w.reserved,0) AS reserved,"
+            + "coalesce(w.balance-w.reserved,0) AS available FROM users u LEFT JOIN wallets w"
             + " ON w.account_id=u.id WHERE u.email ILIKE ? OR u.full_name ILIKE ? OR u.phone"
             + " ILIKE ? ORDER BY u.created_at DESC LIMIT 100",
         "%" + query + "%",
