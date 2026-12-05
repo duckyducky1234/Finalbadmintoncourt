@@ -4,7 +4,6 @@ CREATE TABLE IF NOT EXISTS users (
  student_id varchar(40), phone varchar(30), password_hash text NOT NULL, role varchar(10) NOT NULL CHECK(role IN ('USER','ADMIN')),
  verified boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX IF NOT EXISTS users_verified_student ON users(lower(student_id)) WHERE verified AND student_id IS NOT NULL;
 CREATE TABLE IF NOT EXISTS email_verifications (
  id text PRIMARY KEY, account_id text NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
  code_hash text NOT NULL, expires_at timestamptz NOT NULL, last_sent_at timestamptz NOT NULL,

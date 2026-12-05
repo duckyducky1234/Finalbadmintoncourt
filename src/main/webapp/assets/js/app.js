@@ -45,7 +45,7 @@
     document.querySelectorAll('[data-account-switch],[data-header-balance]').forEach(el=>{const target=el.matches('[data-header-balance]')?el.closest('.wallet-quick'):el;if(target)target.hidden=!u;});
     document.querySelectorAll('[data-display-name]').forEach(el=>el.textContent=u?.displayName||u?.fullName?.split(' ').pop()||'Bạn');
     document.querySelectorAll('[data-session-email]').forEach(el=>el.textContent=u?.email||'');
-    document.querySelectorAll('[data-avatar]').forEach(el=>el.textContent=(u?.fullName||'Sinh viên').split(/\s+/).slice(-2).map(p=>p[0]).join('').toUpperCase());
+    document.querySelectorAll('[data-avatar]').forEach(el=>el.textContent=(u?.fullName||'Người chơi').split(/\s+/).slice(-2).map(p=>p[0]).join('').toUpperCase());
     if(u){
       const result=await Promise.allSettled([api.getWallet(),api.getBookings()]);
       if(serial!==chromeSerial)return;
@@ -65,7 +65,7 @@
   function renderAccount(){
     const u=D.session;const details=document.querySelector('[data-account-details]');if(!details)return;
     if(!u){details.innerHTML='<p class="muted">Bạn chưa đăng nhập.</p>';return;}
-    details.innerHTML=[['Họ và tên',u.fullName],['Email',u.email],['StudentID',u.studentId],['Số điện thoại',u.phone]].map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
+    details.innerHTML=[['Họ và tên',u.fullName],['Email',u.email],['Số điện thoại',u.phone]].map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
     const status=document.querySelector('[data-account-verified]');status.textContent=api.mode==='demo'?'Đã xác minh · Mô phỏng':u.verified?'Đã xác minh':'Chưa xác minh';
   }
   let homeSerial=0;
@@ -142,9 +142,9 @@
     if([34,35].includes(n)){await window.DuckyWallet?.openWithdrawal();if(n===35){const form=document.querySelector('#withdrawal-dialog form');if(form){const amount=form.querySelector('input[name="amount"]');if(amount)amount.value='500000';const bank=form.querySelector('select');if(bank)bank.selectedIndex=1;form.querySelectorAll('input').forEach(input=>{if(input===amount)return;if(/account.*name|recipient.*name|name/i.test(input.name))input.value='SINH VIEN MAU';else if(/account|number/i.test(input.name))input.value='0123456789';});form.requestSubmit();}}}
     if(n===36)document.querySelector('[data-action="toggle-account"]')?.click();
     if(n===37)D.modal('account-dialog');if(n===38)D.modal('demo-dialog');if(n===39)D.modal('reset-demo-dialog');
-    if(n===5){const form=document.getElementById('login-form');if(form){form.elements.email.value='khongkhop@student.example.edu';form.elements.password.value='demo12345';form.requestSubmit();}}
+    if(n===5){const form=document.getElementById('login-form');if(form){form.elements.email.value='khongkhop@example.com';form.elements.password.value='demo12345';form.requestSubmit();}}
     if(n===9){const form=document.getElementById('verify-form');if(form){form.elements.code.value='000000';form.requestSubmit();}}
-    if(n===7){const form=document.getElementById('register-form');if(form){const values={fullName:'Sinh Viên Mẫu',email:'ban@student.example.edu',phone:'0901234567',studentId:'DEMO002',password:'Minhhoa123456789',confirmPassword:'Khacnhau123456789'};Object.entries(values).forEach(([name,value])=>{if(form.elements[name])form.elements[name].value=value;});form.requestSubmit();}}
+    if(n===7){const form=document.getElementById('register-form');if(form){const values={fullName:'Người Chơi Mẫu',email:'ban@example.com',phone:'0901234567',password:'Minhhoa123456789',confirmPassword:'Khacnhau123456789'};Object.entries(values).forEach(([name,value])=>{if(form.elements[name])form.elements[name].value=value;});form.requestSubmit();}}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showScene,{once:true});else showScene();
 })();

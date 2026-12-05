@@ -21,19 +21,15 @@
         </div>
         <div class="field">
           <label class="field-label" for="register-email">Email</label>
-          <input class="field-input" id="register-email" name="email" type="email" autocomplete="email" placeholder="you@gmail.com" maxlength="254" required data-label="email" aria-describedby="register-email-hint">
-          <small class="auth-field-hint muted" id="register-email-hint" data-email-domain-hint>Dùng Gmail, email sinh viên hoặc email cá nhân của bạn.</small>
+          <input class="field-input" id="register-email" name="email" type="email" autocomplete="email" placeholder="Nhập email của bạn" maxlength="254" required data-label="email" aria-describedby="register-email-hint">
+          <small class="auth-field-hint muted" id="register-email-hint" data-email-domain-hint>Nhập email của bạn.</small>
         </div>
         <div class="auth-field-row">
           <div class="field">
             <label class="field-label" for="register-phone">Số điện thoại</label>
             <input class="field-input" id="register-phone" name="phone" type="tel" autocomplete="tel" placeholder="09xx xxx xxx" maxlength="24" required data-label="số điện thoại">
           </div>
-          <div class="field">
-            <label class="field-label" for="register-student-id">StudentID</label>
-            <input class="field-input" id="register-student-id" name="studentId" autocomplete="off" placeholder="Mã số sinh viên" maxlength="64" required data-label="mã số sinh viên">
-          </div>
-        </div>
+</div>
         <div class="auth-field-row">
           <div class="field">
             <label class="field-label" for="register-password">Mật khẩu</label>

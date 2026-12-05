@@ -29,14 +29,33 @@ class AuthServiceTest extends DatabaseFixture {
         "Sinh Viên " + suffix,
         "email",
         suffix + "@student.vgu.edu.vn",
-        "studentId",
-        "STUDENT_" + suffix,
         "phone",
         "0901234567",
         "password",
         "Password123!",
         "confirmPassword",
         "Password123!");
+  }
+
+  @Test
+  void publicRegistrationWithoutStudentIdPreservesPendingPasswordOnDuplicate() {
+    java.util.concurrent.atomic.AtomicReference<String> otp = new java.util.concurrent.atomic.AtomicReference<>();
+    AppContext context = new AppContext(new AppConfig(), (email, code) -> otp.set(code));
+    for (String domain : java.util.List.of("gmail.com", "outlook.com", "yahoo.com")) {
+      Map<String, Object> input = new HashMap<>(form(domain.replace(".", "")));
+      input.put("email", "player@" + domain);
+      input.remove("studentId");
+      Map<String, Object> pending = context.auth().register(input);
+      String id = String.valueOf(pending.get("id"));
+      String originalCode = otp.get();
+      input.put("password", "DifferentPassword123!");
+      input.put("confirmPassword", "DifferentPassword123!");
+      assertThrows(BusinessException.class, () -> context.auth().register(input));
+      assertThrows(BusinessException.class, () -> context.auth().resumeVerification("player@" + domain, "DifferentPassword123!"));
+      assertNotNull(context.auth().resumeVerification("player@" + domain, "Password123!"));
+      assertEquals(true, context.auth().verify(id, originalCode).get("verified"));
+      assertNotNull(context.auth().login("player@" + domain, "Password123!"));
+    }
   }
 
   @Test

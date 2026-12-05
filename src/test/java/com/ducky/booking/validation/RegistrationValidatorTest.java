@@ -14,9 +14,7 @@ class RegistrationValidatorTest {
         "Nguyen Minh Anh",
         "email",
         email,
-        "studentId",
-        "SV12345",
-        "phone",
+"phone",
         "0901234567",
         "password",
         "TestingPassword123!");

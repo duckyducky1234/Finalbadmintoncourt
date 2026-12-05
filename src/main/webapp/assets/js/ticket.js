@@ -40,7 +40,7 @@
         <div class="ticket-details">
           <dl class="booking-detail-rows">
             <div><dt>Người đặt</dt><dd>${escape(ticket.fullName)}</dd></div>
-            <div><dt>StudentID</dt><dd>${escape(ticket.studentId)}</dd></div>
+            
             <div><dt>Thời lượng</dt><dd>${Number(ticket.duration)} giờ</dd></div>
             <div><dt>Đã thanh toán</dt><dd>${escape(D.money(ticket.total))}</dd></div>
           </dl>
@@ -103,7 +103,6 @@
     const xml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[char]);
     const fields = [
       ["Người đặt", ticket.fullName],
-      ["StudentID", ticket.studentId],
       ["Thời lượng", `${ticket.duration} giờ`],
       ["Đã thanh toán", D.money(ticket.total)]
     ];

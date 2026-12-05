@@ -6,7 +6,7 @@ import java.util.*;
 
 public final class BookingDao {
   public static final String SELECT =
-      "SELECT b.*,c.name AS court_name,u.full_name,u.student_id FROM bookings b JOIN courts c ON"
+      "SELECT b.*,c.name AS court_name,u.full_name FROM bookings b JOIN courts c ON"
           + " c.id=b.court_id JOIN users u ON u.id=b.account_id ";
 
   public Map<String, Object> find(Connection c, String id, boolean lock) throws SQLException {
@@ -28,7 +28,7 @@ public final class BookingDao {
     return Sql.list(
         c,
         "SELECT s.court_id,s.start_hour,b.status,b.account_id,b.id AS booking_id"
-            + (admin ? ",u.full_name,u.email,u.student_id,u.phone" : "")
+            + (admin ? ",u.full_name,u.email,u.phone" : "")
             + " FROM booking_slots s JOIN bookings b ON b.id=s.booking_id "
             + (admin ? "JOIN users u ON u.id=b.account_id " : "")
             + "WHERE s.play_date=? AND (b.status='PAID' OR (b.status='PENDING' AND"

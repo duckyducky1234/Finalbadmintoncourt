@@ -5,7 +5,7 @@ import java.util.*;
 
 public final class UserDao {
   public static final String FIELDS =
-      "u.id,u.full_name,u.email,u.student_id,u.phone,u.role,u.verified";
+      "u.id,u.full_name,u.email,u.phone,u.role,u.verified";
 
   public Map<String, Object> find(Connection c, String id) throws SQLException {
     return Sql.one(c, "SELECT " + FIELDS + " FROM users u WHERE u.id=?", id);
@@ -24,7 +24,6 @@ public final class UserDao {
       String id,
       String name,
       String email,
-      String student,
       String phone,
       String hash,
       String role,
@@ -32,12 +31,11 @@ public final class UserDao {
       throws SQLException {
     Sql.update(
         c,
-        "INSERT INTO users(id,full_name,email,student_id,phone,password_hash,role,verified)"
-            + " VALUES(?,?,?,?,?,?,?,?)",
+        "INSERT INTO users(id,full_name,email,phone,password_hash,role,verified)"
+            + " VALUES(?,?,?,?,?,?,?)",
         id,
         name,
         email,
-        student,
         phone,
         hash,
         role,
@@ -56,7 +54,7 @@ public final class UserDao {
         "SELECT "
             + FIELDS
             + ",w.balance,w.reserved,w.balance-w.reserved AS available FROM users u JOIN wallets w"
-            + " ON w.account_id=u.id WHERE u.email ILIKE ? OR u.full_name ILIKE ? OR u.student_id"
+            + " ON w.account_id=u.id WHERE u.email ILIKE ? OR u.full_name ILIKE ? OR u.phone"
             + " ILIKE ? ORDER BY u.created_at DESC LIMIT 100",
         "%" + query + "%",
         "%" + query + "%",

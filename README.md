@@ -4,7 +4,7 @@ Java 21 · Jakarta Servlet/JSP · JDBC · PostgreSQL/Neon · Tomcat 10.1. Không
 
 ## Chức năng hiện tại
 
-- User/Admin, đăng ký email/mật khẩu không OTP; mọi email hợp lệ được chấp nhận. StudentID và điện thoại vẫn bắt buộc. Đăng ký không xác minh quyền sở hữu email.
+- User/Admin, đăng ký email/mật khẩu không OTP; mọi email hợp lệ được chấp nhận. Số điện thoại vẫn bắt buộc; không thu thập Student ID. Đăng ký không xác minh quyền sở hữu email.
 - Lịch sân 06:00–21:00, chọn ngày hôm nay đến 7 ngày tiếp theo, đặt các giờ liên tiếp, giữ chỗ 5 phút.
 - Màu lịch: trắng trống; cam lịch của bạn; xanh đậm đã đặt/đang giữ của người khác; xám giờ không còn nhận đặt. Bấm ô của bạn để mở vé hoặc tiếp tục thanh toán.
 - Ví User, nạp/rút có Admin đối chiếu thủ công; thanh toán sân và vé QR; lịch sử giao dịch.
@@ -91,3 +91,7 @@ Cần JAVA_HOME/PATH trỏ JDK 21. Không có TEST_DATABASE_URL thì bài phụ 
 - `docs/validation.md`: lịch sử kiểm thử; mục cũ có thể mô tả yêu cầu đã được thay thế.
 
 Giới hạn: chưa triển khai HTTPS công khai, chưa xác nhận camera vật lý/chuyển khoản thật, chưa có đóng sân thủ công. Bộ dữ liệu đã có trên Neon không được nhúng vào ZIP. Không cam kết đáp ứng các phần báo cáo/tiêu chí chấm điểm ngoài mã nguồn chưa được đối chiếu trong lần rà soát này.
+
+## Migration bỏ Student ID
+
+Xem database/migrations/README.md và 005_remove_student_requirement.sql. Không chạy tự động trên Neon; giữ cột cũ nullable để bảo toàn dữ liệu. Đăng ký mới không đọc/ghi cột này. Brevo HTTPS và SMTP dự phòng vẫn giữ nguyên theo EMAIL_PROVIDER.

@@ -37,8 +37,6 @@ public final class ScheduleService extends ServiceSupport {
         list.size(),
         "courts",
         list,
-        "studentEmailDomains",
-        List.of(),
         "emailVerificationRequired",
         config.bool("EMAIL_VERIFICATION_REQUIRED", false),
         "demoMode",

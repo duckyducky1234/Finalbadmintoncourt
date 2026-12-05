@@ -14,7 +14,7 @@ public final class EmailVerificationDao {
   public Map<String, Object> find(Connection c, String id, boolean lock) throws SQLException {
     return Sql.one(
         c,
-        "SELECT v.*,u.email,u.full_name,u.student_id,u.phone FROM email_verifications v JOIN users"
+        "SELECT v.*,u.email,u.full_name,u.phone FROM email_verifications v JOIN users"
             + " u ON u.id=v.account_id WHERE v.id=?"
             + (lock ? " FOR UPDATE OF v" : ""),
         id);

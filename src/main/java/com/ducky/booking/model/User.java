@@ -7,7 +7,6 @@ public record User(
     String id,
     String fullName,
     String email,
-    String studentId,
     String phone,
     Role role,
     boolean verified) {
@@ -16,7 +15,6 @@ public record User(
         (String) row.get("id"),
         (String) row.get("fullName"),
         (String) row.get("email"),
-        (String) row.get("studentId"),
         (String) row.get("phone"),
         Role.valueOf((String) row.get("role")),
         Boolean.TRUE.equals(row.get("verified")));

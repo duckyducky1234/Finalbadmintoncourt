@@ -111,10 +111,7 @@
       note.textContent = isDemo()
         ? "Bản trải nghiệm: không nhập mật khẩu thật. Xác minh email được mô phỏng, không gửi email."
         : Ducky.config?.emailVerificationRequired ? "Dùng email bạn có thể truy cập để nhận mã xác minh tài khoản." : "Đăng ký bằng email và mật khẩu, không cần mã OTP.";
-      const domain = Ducky.config?.studentEmailDomains?.[0];
-      page.querySelector("[data-email-domain-hint]").textContent = isDemo() && domain
-        ? `Email mẫu dùng tên miền ${domain}. Không có email thật được gửi.`
-        : "Dùng Gmail, email sinh viên hoặc email cá nhân của bạn.";
+      page.querySelector("[data-email-domain-hint]").textContent = "Nhập email của bạn.";
     } else {
       note.textContent = isDemo()
         ? "Không có email thật được gửi. Dùng mã 123456 để xem bước xác minh trong bản trải nghiệm."
@@ -207,7 +204,6 @@
           fullName: fields.fullName.value.trim(),
           email: fields.email.value.trim(),
           phone,
-          studentId: fields.studentId.value.trim(),
           password: fields.password.value
         });
         fields.password.value = "";

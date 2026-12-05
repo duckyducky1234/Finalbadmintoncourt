@@ -4,7 +4,7 @@
   'use strict';
   const KEY = 'ducky-court.demo.v1';
   const DAY = 86400000;
-  const user = {id:'demo-user',fullName:'Sinh Viên Mẫu',displayName:'Ducky',email:'demo@student.example.edu',studentId:'DEMO0001',phone:'090 000 0000',verified:true};
+  const user = {id:'demo-user',fullName:'Người Chơi Mẫu',displayName:'Ducky',email:'demo@example.com',phone:'090 000 0000',verified:true};
   const courts = Array.from({length:4},(_,i)=>({id:`court-${i+1}`,code:String(i+1).padStart(2,'0'),name:`Sân ${String(i+1).padStart(2,'0')}`}));
   const iso = value => new Date(value).toISOString();
   function today() {
@@ -16,7 +16,7 @@
   const clone = v => JSON.parse(JSON.stringify(v));
   function seed() {
     const now=Date.now(),date=today();
-    const booking=(id,court,start,duration,status,day)=>({id,publicId:`DC-${id.toUpperCase()}`,accountId:user.id,courtId:`court-${court}`,courtName:`Sân ${String(court).padStart(2,'0')}`,playDate:addDays(date,day),startHour:start,duration,total:duration*60000,hourlyPrice:60000,status,fullName:user.fullName,studentId:user.studentId,createdAt:iso(now-2*DAY),expiresAt:iso(now+300000),paidAt:status==='PAID'?iso(now-DAY):null});
+    const booking=(id,court,start,duration,status,day)=>({id,publicId:`DC-${id.toUpperCase()}`,accountId:user.id,courtId:`court-${court}`,courtName:`Sân ${String(court).padStart(2,'0')}`,playDate:addDays(date,day),startHour:start,duration,total:duration*60000,hourlyPrice:60000,status,fullName:user.fullName,createdAt:iso(now-2*DAY),expiresAt:iso(now+300000),paidAt:status==='PAID'?iso(now-DAY):null});
     const bookings=[booking('demo01',1,6,2,'PENDING',1),booking('241198',2,18,2,'PAID',1),booking('241056',1,14,2,'PAID',3),booking('240921',3,10,1,'PAID',5),booking('demo00',1,9,1,'CANCELLED',-1)];
     bookings[4].expiresAt=iso(now-DAY);bookings[4].cancelReason='Hết thời gian thanh toán 5 phút';
     const topups=[{id:'tp-pending',code:'NP-DEMO02',amount:200000,status:'PENDING',createdAt:iso(now-2*3600000),expiresAt:iso(now+22*3600000),reportedAt:null},{id:'tp-processed',code:'NP-DEMO01',amount:750000,status:'PROCESSED',createdAt:iso(now-3*DAY),expiresAt:iso(now-2*DAY),processedAt:iso(now-3*DAY+3600000),reportedAt:iso(now-3*DAY+600000)}];
@@ -60,7 +60,7 @@
       return {courtId:c.id,startHour:h,status:occupied?occupied.status:pattern===0?'PAID':pattern===1?'PENDING':'FREE'};
     }));
   }
-  const config={hourlyPrice:60000,openHour:6,closeHour:21,holdSeconds:300,refreshSeconds:10,courtCount:4,courts,studentEmailDomains:[],emailVerificationRequired:false,demoMode:true};
+  const config={hourlyPrice:60000,openHour:6,closeHour:21,holdSeconds:300,refreshSeconds:10,courtCount:4,courts,emailVerificationRequired:false,demoMode:true};
   const operations={
     getSession:()=>session(),getConfig:()=>clone(config),
     getSchedule:date=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date))fail('Ngày chưa hợp lệ.');return {date,courts:clone(courts),slots:freeSlots(date),serverNow:iso(Date.now())};},
@@ -72,8 +72,8 @@
     register:input=>{
       const email=String(input.email||'').trim().toLowerCase();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Vui lòng nhập email hợp lệ.');
-      if(state.users.some(u=>u.email===email||u.studentId.toLowerCase()===String(input.studentId).toLowerCase()))fail('Email hoặc StudentID đã có trong dữ liệu mẫu.');
-      state.pendingRegistration={id:newId('registration'),fullName:String(input.fullName).trim(),displayName:String(input.fullName).trim().split(/\s+/).pop(),email,phone:String(input.phone).trim(),studentId:String(input.studentId).trim(),lastSentAt:iso(Date.now()),expiresAt:iso(Date.now()+600000),attempts:0,sends:1};
+      if(state.users.some(u=>u.email===email))fail('Email đã có trong dữ liệu mẫu.');
+      state.pendingRegistration={id:newId('registration'),fullName:String(input.fullName).trim(),displayName:String(input.fullName).trim().split(/\s+/).pop(),email,phone:String(input.phone).trim(),lastSentAt:iso(Date.now()),expiresAt:iso(Date.now()+600000),attempts:0,sends:1};
       if(!config.emailVerificationRequired){const u={...state.pendingRegistration,id:newId('user'),verified:true,role:'USER'};state.users.push(u);state.wallets[u.id]={balance:0,reserved:0,transactions:[],topups:[],withdrawals:[]};state.session=u.id;state.pendingRegistration=null;save(true);return clone(u);}
       save();return clone(state.pendingRegistration);
     },
@@ -84,7 +84,7 @@
       if(p.attempts>=5)fail('Bạn đã thử đủ 5 lần. Hãy gửi lại mã.');
       p.attempts++;
       if(code!=='123456'){save();fail('Mã xác minh chưa đúng. Vui lòng kiểm tra lại.');}
-      const u={id:newId('user'),fullName:p.fullName,displayName:p.displayName,email:p.email,phone:p.phone,studentId:p.studentId,verified:true};
+      const u={id:newId('user'),fullName:p.fullName,displayName:p.displayName,email:p.email,phone:p.phone,verified:true};
       state.users.push(u);state.wallets[u.id]={balance:0,reserved:0,transactions:[],topups:[],withdrawals:[]};state.session=u.id;state.pendingRegistration=null;save(true);return clone(u);
     },
     resendVerification:()=>{
@@ -99,7 +99,7 @@
       if(playDate<today()||playDate>addDays(today(),7)||Date.parse(`${playDate}T${String(startHour).padStart(2,'0')}:00:00+07:00`)<Date.now()+300000)fail('Giờ bắt đầu cần còn ít nhất 5 phút, trong 7 ngày tới.');
       const slots=freeSlots(playDate);for(let h=startHour;h<startHour+duration;h++)if(slots.find(s=>s.courtId===courtId&&s.startHour===h)?.status!=='FREE')fail('Một khung giờ vừa không còn trống. Hãy chọn lại.','SLOT_CONFLICT');
       const c=courts.find(c=>c.id===courtId);if(!c)fail('Không tìm thấy sân.');
-      const id=newId('booking');const b={id,publicId:`DC-${id.slice(-8).toUpperCase()}`,accountId:u.id,courtId,courtName:c.name,playDate,startHour,duration,total:duration*60000,hourlyPrice:60000,status:'PENDING',fullName:u.fullName,studentId:u.studentId,createdAt:iso(Date.now()),expiresAt:iso(Date.now()+300000)};
+      const id=newId('booking');const b={id,publicId:`DC-${id.slice(-8).toUpperCase()}`,accountId:u.id,courtId,courtName:c.name,playDate,startHour,duration,total:duration*60000,hourlyPrice:60000,status:'PENDING',fullName:u.fullName,createdAt:iso(Date.now()),expiresAt:iso(Date.now()+300000)};
       state.bookings.unshift(b);save();return clone(b);
     },
     payBooking:id=>{
@@ -133,7 +133,7 @@
     if([3,23,28].includes(n)){state.bookings=[];if(n===28)state.wallets[user.id]={balance:0,reserved:0,transactions:[],topups:[],withdrawals:[]};}
     if(n===15)state.wallets[user.id].balance=20000;
     if(n===16){state.bookings[0].expiresAt=iso(Date.now()-1000);state.bookings[0].status='CANCELLED';}
-    if([8,9].includes(n))state.pendingRegistration={id:'registration-scene',fullName:user.fullName,displayName:'Ducky',email:'ban@student.example.edu',phone:user.phone,studentId:'DEMO0002',lastSentAt:iso(Date.now()-61000),expiresAt:iso(Date.now()+600000),attempts:0,sends:1};
+    if([8,9].includes(n))state.pendingRegistration={id:'registration-scene',fullName:user.fullName,displayName:'Ducky',email:'ban@example.com',phone:user.phone,lastSentAt:iso(Date.now()-61000),expiresAt:iso(Date.now()+600000),attempts:0,sends:1};
     if(n===27){const w=state.wallets[user.id];w.reserved=100000;w.withdrawals=[{id:'rt-demo',code:'RT-DEMO01',amount:100000,bankCode:'VCB',accountNumber:'0123456789',accountName:'SINH VIEN MAU',status:'PENDING',createdAt:iso(Date.now()-3600000)}];}
     if(n===31)state.wallets[user.id].topups[0].reportedAt=iso(Date.now()-60000);
     if(n===32)state.overlay={id:'tp-expired-scene',code:'NP-DEMO03',amount:100000,status:'EXPIRED',createdAt:iso(Date.now()-2*DAY),expiresAt:iso(Date.now()-DAY),reportedAt:null,sceneOnly:true};

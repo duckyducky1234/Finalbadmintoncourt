@@ -10,7 +10,6 @@ public record SessionUser(User user) {
     out.put("fullName", user.fullName());
     out.put("displayName", user.displayName());
     out.put("email", user.email());
-    out.put("studentId", user.studentId());
     out.put("phone", user.phone());
     out.put("role", user.role().name());
     out.put("verified", user.verified());

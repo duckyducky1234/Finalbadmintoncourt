@@ -68,12 +68,11 @@ public final class DemoDataSetup {
           execute(
               c,
               "INSERT INTO"
-                  + " users(id,full_name,email,student_id,password_hash,role,verified,created_at)"
-                  + " VALUES(?,?,?,?,?,'USER',true,?)",
+                  + " users(id,full_name,email,password_hash,role,verified,created_at)"
+                  + " VALUES(?,?,?,?,'USER',true,?)",
               uid,
               "[MẪU] " + names[u],
               String.format("demo%02d@student.example.invalid", u + 1),
-              String.format("DEMO%02d", u + 1),
               PasswordHasher.hash(password),
               Timestamp.from(now.minusSeconds(864000)));
           execute(c, "INSERT INTO wallets(account_id,balance) VALUES(?,?)", uid, CREDIT);

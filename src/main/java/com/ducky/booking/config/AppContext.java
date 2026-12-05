@@ -16,9 +16,18 @@ public final class AppContext implements AutoCloseable {
   private final WithdrawalService withdrawals;
   private final TicketService tickets;
 
-  public AppContext(AppConfig config) {
-    this(config, new SmtpEmailSender(config));
-  }
+  
+public AppContext(AppConfig config) {
+    this(
+        config,
+        "BREVO".equalsIgnoreCase(
+            config.get("EMAIL_PROVIDER", "SMTP")
+        )
+            ? new BrevoEmailSender(config)
+            : new SmtpEmailSender(config)
+    );
+}
+
 
   public AppContext(AppConfig config, EmailSender mail) {
     this.config = config;
