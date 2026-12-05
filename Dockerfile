@@ -19,9 +19,7 @@ RUN sed -i 's/port="8005"/port="-1"/' \
 RUN rm -rf /usr/local/tomcat/webapps/*
 
 # Deploy Ducky Court
-COPY --from=build \
-    /app/target/badminton-booking.war \
-    /usr/local/tomcat/webapps/badminton-booking.war
+COPY --from=build /app/target/badminton-booking.war /usr/local/tomcat/webapps/ROOT.war
 
 EXPOSE 8080
 
