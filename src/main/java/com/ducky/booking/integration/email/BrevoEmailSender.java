@@ -100,6 +100,29 @@ public final class BrevoEmailSender implements EmailSender {
 
             int status = response.statusCode();
 
+
+if (status != 201) {
+    try {
+        var errorJson = JSON.readTree(response.body());
+
+        String errorCode = errorJson.path("code").asText("unknown");
+        String errorMessage = errorJson.path("message").asText("unknown");
+
+        // Limit log length and remove control characters
+        errorCode = errorCode.replaceAll("[\\r\\n\\t]", " ");
+        errorMessage = errorMessage.replaceAll("[\\r\\n\\t]", " ");
+
+        LOGGER.warning(
+            "BREVO_API_ERROR: HTTP " + status
+            + " | code=" + errorCode.substring(0, Math.min(100, errorCode.length()))
+            + " | message=" + errorMessage.substring(0, Math.min(300, errorMessage.length()))
+        );
+    } catch (Exception ignored) {
+        LOGGER.warning("BREVO_API_ERROR: HTTP " + status);
+    }
+}
+
+
             LOGGER.info(
                     "BREVO_RESPONSE: HTTP " + status
             );
