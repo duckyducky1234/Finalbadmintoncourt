@@ -6,6 +6,7 @@ Theo Ducky_Court_Frontend_Scenes.docx; một scene là một trạng thái giao 
 |---|---|---|
 | UI01–03 | home.jsp, app.js | account, config, schedule, bookings |
 | UI04–09 | auth/login, register, verify-email; auth.js | auth/login, register, verification, verify-email, resend |
+| Quên mật khẩu | auth/forgot-password.jsp, password-reset.js | auth/forgot-password, reset-verify, reset-password |
 | UI10–13 | schedule.jsp, booking-form.jspf, schedule.js | schedule, bookings/hold |
 | UI14–16 | dialogs/payment.jspf, booking.js | bookings, bookings/pay, wallet |
 | UI17–18 | dialogs/ticket.jspf, ticket.js | ticket |

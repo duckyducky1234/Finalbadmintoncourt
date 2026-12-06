@@ -9,7 +9,7 @@ public final class ZxingQrCodeGenerator implements QrCodeGenerator {
     try {
       ByteArrayOutputStream out = new ByteArrayOutputStream();
       MatrixToImageWriter.writeToStream(
-          new MultiFormatWriter().encode(content, BarcodeFormat.QR_CODE, 320, 320), "PNG", out);
+          new MultiFormatWriter().encode(content, BarcodeFormat.QR_CODE, 384, 384), "PNG", out);
       return out.toByteArray();
     } catch (Exception e) {
       throw new IllegalStateException("Không thể tạo ảnh QR.", e);

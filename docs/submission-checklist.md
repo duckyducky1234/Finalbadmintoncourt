@@ -1,26 +1,25 @@
-# Rà soát bản nộp — 04/12/2026
+# Kiểm tra bản nộp — 06/12/2026
 
-## Kết quả
+## Phạm vi
 
-- Java 21/Maven `clean verify`: 31 tests, 0 failures, 0 errors, 0 skipped. Kiểm thử DB dùng PostgreSQL local riêng, không tạo/xóa schema trên Neon.
-- Bao gồm đăng ký không OTP/OTP tùy chọn, đặt sân đồng thời, hết hạn giữ chỗ, thanh toán/rollback, chống xử lý lặp, nạp/rút, quyền xem vé và quyền sở hữu lịch.
-- Tất cả JavaScript qua node --check; 6 script PowerShell qua parser.
-- Không có file nguồn rỗng, thiếu JSP include hoặc asset được tham chiếu trực tiếp.
-- Kiểm tra HTTP bản chạy thật: 4 trang User, 5 trang Admin, 22 asset; khách không đọc ví; User không truy cập API Admin; POST thiếu CSRF bị chặn.
-- Trước đóng gói đã kiểm tra giao diện desktop/mobile, màu lịch, mở QR hai lần cùng mã; đăng ký không OTP và QR nạp MB đã kiểm tra ở các lần sửa trước. Xem validation.md.
+Java 21, Jakarta Servlet/JSP, JDBC, PostgreSQL, Tomcat 10.1; không Spring Boot/ORM. Đăng ký/xác minh, đăng nhập, reset mật khẩu bằng OTP cho USER, lịch/đặt sân, ví, nạp/rút thủ công, vé QR và quản trị.
+
+## Kiểm tra
+
+- Maven/JDK 21 clean verify: 52 tests, 0 failures, 0 errors, 0 skipped, với PostgreSQL local riêng.
+- Kiểm tra thêm QR PNG 384x384 và giải mã đúng token sau gộp code tạo QR.
+- 18 file JavaScript qua kiểm tra cú pháp; script PowerShell parse thành công.
+- 42 include JSP và 25 tham chiếu asset tĩnh không bị gãy; package Java và XML hợp lệ.
+- Không kiểm tra lại giao diện bằng trình duyệt hoặc gửi Brevo thật trong lượt dọn source này.
 
 ## Đã dọn
 
-Chuyển ra ngoài bản nộp: build-preview.mjs, FRONTEND.md của bản frontend độc lập, font Be Vietnam Pro không được dùng, nhật ký/hook nâng cấp Java cũ và merge-audit lịch sử. Bản sao cục bộ trong .runtime/submission-cleanup-backup, không đóng gói.
+Bỏ hai lớp job không sử dụng, hai resource cấu hình không được nạp, metadata demo/ảnh minh họa không được dùng và hai danh sách file thay đổi đã lỗi thời. Gộp code QR, bỏ log debug SQL chi tiết. Tài liệu báo cáo, presentation, ảnh/log/script tạm và tài liệu lịch sử được chuyển ra ngoài thư mục project.
 
-Giữ demo.js vì còn được gọi ở chế độ demo tùy chọn, giữ OTP vì có cấu hình bật lại, giữ thư viện QR và license vì đang sử dụng. Không xóa các lớp/interface chỉ vì ít lời gọi khi chúng phục vụ cấu trúc OOP hiện tại.
+## Thành phần bản nộp
 
-## Thành phần ZIP
+Source, test, SQL/migration, tài liệu hiện hành, scripts, pom.xml, Dockerfile và cấu hình mẫu. Không chứa .env thật, .git, .runtime, .tools, target, backup, database dump hoặc tài khoản riêng. Giữ license của thư viện QR và các migration cần cho nâng cấp database.
 
-Chỉ source, test, database scripts, tài liệu hiện tại, scripts chạy, pom.xml, .gitignore và .env.example. Không có .env thật, mật khẩu Admin/Neon, .runtime, .tools, target, log hoặc database dump. Có manifest SHA-256 từng file để đối chiếu.
+## Chạy trên máy khác
 
-## Điều kiện chạy và giới hạn
-
-Trên máy khác cần JDK 21, tải Maven/Tomcat, tạo .env riêng và khởi tạo PostgreSQL/Neon theo README. Không phải ZIP offline tự chạy. DB/schema và bộ dữ liệu sống trên Neon không được nhúng.
-
-OTP tắt theo yêu cầu; chưa có ví doanh thu Admin/Host/đóng sân thủ công. Ngân hàng xác nhận thủ công; chưa thử giao dịch tiền thật, camera vật lý, tải lớn hoặc HTTPS công khai. Bản nộp phục vụ demo các chức năng đã mô tả, không phải cam kết mọi tiêu chí báo cáo của giáo viên hay chứng nhận production.
+Cần JDK 21, Maven/Tomcat (scripts/install-tools.ps1), PostgreSQL/Neon riêng và cấu hình theo README. Không phải ZIP chạy offline ngay. Điền Brevo để kiểm thử nhận OTP thật; hệ thống không tự chuyển tiền ngân hàng. Dữ liệu vận hành Neon không nằm trong ZIP.

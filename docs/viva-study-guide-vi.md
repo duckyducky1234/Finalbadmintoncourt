@@ -1,12 +1,12 @@
 # Ducky Court — tài liệu học và vấn đáp
 
-Cập nhật 04/12/2026 theo mã nguồn trong `D:\Finalbadmintoncourt-main\Finalbadmintoncourt-main`. Xem thêm `project-explained-vi.md` để tra nhiệm vụ từng file. Tài liệu này mô tả bản đang triển khai, không coi các yêu cầu cũ đã thay đổi là chức năng hiện tại.
+Cập nhật 06/12/2026 theo mã nguồn trong `D:\Finalbadmintoncourt-main\Finalbadmintoncourt-main`. Xem thêm `project-explained-vi.md` để tra nhiệm vụ từng file. Tài liệu này mô tả bản đang triển khai, không coi các yêu cầu cũ đã thay đổi là chức năng hiện tại.
 
 ## 1. Bài giới thiệu khoảng một phút
 
 “Ducky Court là website đặt sân cầu lông. Người dùng đăng ký bằng email và mật khẩu, xem giờ trống, giữ sân trong 5 phút và thanh toán bằng ví để nhận vé QR. Admin xem lịch, kiểm tra vé và xử lý yêu cầu nạp/rút tiền. Project dùng Java 21, Jakarta Servlet/JSP, JavaScript và PostgreSQL lưu trên Neon; không dùng Spring Boot hay ORM. Em chia xử lý thành Presentation, Business và Data Access. Servlet nhận HTTP, Service kiểm tra nghiệp vụ, DAO dùng JDBC truy cập database. Các thao tác thay đổi tiền và booking chạy trong transaction để dữ liệu nhất quán.”
 
-Hiện đăng ký không yêu cầu OTP, không giới hạn đuôi email. Đây là đăng ký email/mật khẩu thông thường, không phải Google Sign-In. Chỉ số điện thoại còn bắt buộc. Code OTP còn giữ để bật sau bằng cấu hình.
+Đăng ký chấp nhận mọi email hợp lệ; xác minh OTP phụ thuộc EMAIL_VERIFICATION_REQUIRED. Đây không phải Google Sign-In. Quên mật khẩu luôn yêu cầu OTP, chỉ dành cho USER đã xác minh; ADMIN không dùng luồng này.
 
 ## 2. Chỉ vào ảnh 3-tier và giải thích
 

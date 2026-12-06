@@ -4,8 +4,10 @@ Chạy schema bằng `scripts/database.ps1 -Initialize`, chọn schema riêng qu
 
 | Bảng | Vai trò |
 |---|---|
-| users | Tài khoản, thông tin sinh viên, mật khẩu hash, role, xác minh |
+| users | Tài khoản, thông tin liên hệ, mật khẩu hash, role, xác minh, auth_version |
 | email_verifications | Mã xác minh đã hash, hạn, số lần thử/gửi |
+| password_resets | OTP reset đã hash và quyền reset đã hash; thời hạn, số lần thử |
+| password_reset_limits | Giới hạn yêu cầu OTP theo email và IP |
 | courts | Sân, mã, tên và trạng thái hoạt động |
 | bookings | Chủ booking, sân/ngày/giờ/thời lượng, giá tại lúc giữ, trạng thái, hạn |
 | booking_slots | Từng giờ bị chiếm; khóa chính sân/ngày/giờ chống trùng |
@@ -15,7 +17,7 @@ Chạy schema bằng `scripts/database.ps1 -Initialize`, chọn schema riêng qu
 | withdrawal_requests | Yêu cầu rút, thông tin nhận, trạng thái và xử lý Admin |
 | tickets | Token ngẫu nhiên duy nhất gắn với booking đã trả tiền, lịch sử đếm lần kiểm tra |
 
-`users` có nhiều booking, yêu cầu nạp/rút và giao dịch ví; mỗi user có một ví. Court có nhiều booking. Booking có nhiều booking_slots và tối đa một ticket. Khi hết hạn, giữ booking CANCELLED để xem lịch sử nhưng xóa booking_slots để giờ trở lại trống.
+`users` có nhiều booking, yêu cầu nạp/rút và giao dịch ví; mỗi USER có một ví, ADMIN không có ví. Court có nhiều booking. Booking có nhiều booking_slots và tối đa một ticket. Khi hết hạn, giữ booking CANCELLED để xem lịch sử nhưng xóa booking_slots để giờ trở lại trống.
 
 Tiền VND nguyên được lưu BIGINT; Java kiểm tra số tiền nguyên/chính xác qua BigDecimal khi parse. Ràng buộc đảm bảo `0 <= reserved <= balance`, số giờ hợp lệ và tổng tiền bằng đơn giá nhân thời lượng. Giá được lấy từ cấu hình, không lấy tổng tiền client gửi lên.
 

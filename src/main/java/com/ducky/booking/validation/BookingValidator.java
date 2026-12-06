@@ -3,7 +3,6 @@ package com.ducky.booking.validation;
 import com.ducky.booking.exception.BusinessException;
 import com.ducky.booking.util.DateTimeUtil;
 import java.time.*;
-import java.util.*;
 
 public final class BookingValidator {
   private BookingValidator() {}

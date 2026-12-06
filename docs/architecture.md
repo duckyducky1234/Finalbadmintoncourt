@@ -16,6 +16,10 @@ Trang JSP nằm trong `WEB-INF/views`, truy cập qua Servlet. Giao diện giữ
 - Rút tiền: khóa ví để tăng reserved khi tạo yêu cầu; hoàn tất trừ cả balance và reserved; từ chối chỉ giảm reserved. Các thao tác Admin có người thực hiện và lý do.
 - Đồng hồ 5 phút là thời gian server lưu; JavaScript chỉ hiển thị. Job dọn định kỳ hỗ trợ, còn request phải kiểm tra hạn ngay cả khi job chưa chạy.
 
+## Quên mật khẩu
+
+PasswordResetServlet gọi PasswordResetService và PasswordResetDao. Chỉ USER đã xác minh được nhận OTP. OTP tách khỏi đăng ký, lưu hash, hạn 10 phút, tối đa 5 lần sai. Giới hạn gửi lưu trong database. Xác minh tạo quyền reset ngắn hạn trong session server; đổi mật khẩu tăng users.auth_version để thu hồi phiên cũ. Brevo HTTPS là kênh email chính, SMTP dự phòng tùy cấu hình.
+
 ## Cấu hình và phạm vi
 
 Thông tin DB/SMTP/ngân hàng là biến môi trường. DatabaseSetup là lệnh khởi tạo rõ ràng; startup không chạy DDL. Application context khởi tạo service, seed sân từ cấu hình và tạo Admin khi cung cấp tài khoản ban đầu. Neon sử dụng JDBC SSL, schema riêng tránh trộn project cũ.

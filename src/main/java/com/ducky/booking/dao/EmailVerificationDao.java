@@ -1,7 +1,6 @@
 package com.ducky.booking.dao;
 
 import java.sql.*;
-import java.time.*;
 import java.util.*;
 
 public final class EmailVerificationDao {

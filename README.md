@@ -4,7 +4,7 @@ Java 21 · Jakarta Servlet/JSP · JDBC · PostgreSQL/Neon · Tomcat 10.1. Không
 
 ## Chức năng hiện tại
 
-- User/Admin, đăng ký email/mật khẩu không OTP; mọi email hợp lệ được chấp nhận. Số điện thoại vẫn bắt buộc. Đăng ký không xác minh quyền sở hữu email.
+- User/Admin, đăng ký bằng email/mật khẩu, chấp nhận mọi email hợp lệ. OTP đăng ký được bật/tắt bằng EMAIL_VERIFICATION_REQUIRED; quên mật khẩu luôn cần OTP. Số điện thoại vẫn bắt buộc.
 - Lịch sân 06:00–21:00, chọn ngày hôm nay đến 7 ngày tiếp theo, đặt các giờ liên tiếp, giữ chỗ 5 phút.
 - Màu lịch: trắng trống; cam lịch của bạn; xanh đậm đã đặt/đang giữ của người khác; xám giờ không còn nhận đặt. Bấm ô của bạn để mở vé hoặc tiếp tục thanh toán.
 - Ví User, nạp/rút có Admin đối chiếu thủ công; thanh toán sân và vé QR; lịch sử giao dịch.
@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File scripts/install-tools.ps1
 Copy-Item .env.example .env
 ```
 
-4. Điền `.env`: `DATABASE_URL` dạng `jdbc:postgresql://HOST:5432/DB?sslmode=require`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_SCHEMA=ducky_booking`. Với PostgreSQL local, cấu hình URL/SSL theo server local. Điền `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` để tạo Admin ban đầu; dùng mật khẩu riêng ít nhất 8 ký tự. Không gửi file này lên GitHub.
+4. Điền `.env`: `DATABASE_URL` dạng `jdbc:postgresql://HOST:5432/DB?sslmode=require`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_SCHEMA=ducky_booking`. Với PostgreSQL local, cấu hình URL/SSL theo server local. Điền `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` để tạo Admin ban đầu; dùng mật khẩu riêng từ 12 đến 128 ký tự. Không gửi file này lên GitHub.
 5. Khởi tạo database riêng đã chọn (không chạy để tự sửa schema cũ không tương thích):
 
 ```powershell
@@ -88,7 +88,7 @@ Cần JAVA_HOME/PATH trỏ JDK 21. Không có TEST_DATABASE_URL thì bài phụ 
 - `docs/viva-study-guide-vi.md`: 3-tier, OOP, luồng xử lý và 30 câu hỏi vấn đáp.
 - `docs/project-explained-vi.md`: nhiệm vụ từng nhóm/file.
 - `docs/architecture.md`, `api-contract.md`, `database.md`, `screen-map.md`: thiết kế/API/database/giao diện.
-- `docs/validation.md`: lịch sử kiểm thử; mục cũ có thể mô tả yêu cầu đã được thay thế.
+- `docs/submission-checklist.md`: kết quả kiểm tra và điều kiện chạy bản nộp.
 
 Giới hạn: chưa triển khai HTTPS công khai, chưa xác nhận camera vật lý/chuyển khoản thật, chưa có đóng sân thủ công. Bộ dữ liệu đã có trên Neon không được nhúng vào ZIP. Không cam kết đáp ứng các phần báo cáo/tiêu chí chấm điểm ngoài mã nguồn chưa được đối chiếu trong lần rà soát này.
 

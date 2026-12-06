@@ -4,8 +4,9 @@ if (!$ConfigFile) { $ConfigFile = Join-Path $ProjectRoot '.env' }
 Import-DuckyEnvironment $ConfigFile
 Find-DuckyJava
 if (!$SkipBuild) { Invoke-DuckyMaven @('clean','verify') }
-$tomcat = Join-Path $ProjectRoot '.tools/apache-tomcat-10.1.61'
-if (!(Test-Path "$tomcat/bin/bootstrap.jar")) { throw 'Thieu Tomcat10.1; xem README muc cong cu.' }
+$tomcat = 'D:\DevTools\apache-tomcat-10.1.xx\bin\catalina.bat\apache-tomcat-10.1.62'
+if (!(Test-Path (Join-Path $tomcat 'bin\bootstrap.jar'))) {
+    throw "Khong tim thay Tomcat tai: $tomcat"}
 $instance = Join-Path $ProjectRoot '.runtime/tomcat'
 $pidFile = Join-Path $instance 'ducky.pid'
 if (Test-Path $pidFile) {

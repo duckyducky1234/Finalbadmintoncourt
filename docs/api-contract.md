@@ -52,6 +52,16 @@ User công khai gồm `id, fullName, displayName, email, phone, verified, role`;
 
 Nếu POST đăng nhập có mật khẩu đúng nhưng tài khoản chưa xác minh, response thành công có `data: {verificationRequired: true}` thay vì User. Server chỉ khôi phục `registrationId` trong session, không tạo phiên đăng nhập User. Frontend chuyển sang trang OTP; người dùng có thể dùng mã còn hạn hoặc gửi lại theo giới hạn hiện có. Luồng này xử lý trường hợp mất cookie/phiên sau khi đăng ký mà không tạo tài khoản trùng hoặc bỏ qua OTP.
 
+### Quên mật khẩu (chỉ USER đã xác minh)
+
+| Phương thức / đường dẫn | Dữ liệu gửi | Kết quả |
+|---|---|---|
+| POST `/api/auth/forgot-password` | `email` | Thông báo chung; cũng dùng để gửi lại |
+| POST `/api/auth/reset-verify` | `code` | Quyền reset giữ trong session server, không trả token cho client |
+| POST `/api/auth/reset-password` | `password, confirmPassword` | Đổi mật khẩu và thu hồi phiên cũ |
+
+ADMIN, email chưa tồn tại và chưa xác minh nhận cùng thông báo chung khi yêu cầu OTP. Các endpoint vẫn cần CSRF và session cookie. Chi tiết thời hạn/giới hạn xem README.
+
 ## 4. Lịch, booking và vé
 
 | Phương thức / đường dẫn | Dữ liệu gửi | Kết quả |

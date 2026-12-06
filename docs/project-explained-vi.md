@@ -83,9 +83,9 @@ Một booking 08:00, duration=2 có 2 booking_slots (8 và 9), một tổng ti�
 | `api-contract.md` | URL, payload, quyền và dữ liệu trả về của API. |
 | `architecture.md` | Kiến trúc và luồng xử lý. |
 | `database.md` | Mô tả database và transaction. |
-| `neon-demo-data.md` | Mô tả dataset Neon và các lần thay đổi ID/hiển thị. |
+| `submission-checklist.md` | Mô tả dataset Neon và các lần thay đổi ID/hiển thị. |
 | `screen-map.md` | Ánh xạ scene trong tài liệu với màn hình/API. |
-| `validation.md` | Kết quả kiểm thử và giới hạn. |
+| `submission-checklist.md` | Kết quả kiểm thử và giới hạn. |
 
 ### Thư mục gốc
 
@@ -211,8 +211,6 @@ Một booking 08:00, duration=2 có 2 booking_slots (8 và 9), một tổng ti�
 
 | File | Nhiệm vụ |
 |---|---|
-| `BookingExpirationJob.java` | Runnable gọi dọn booking hết hạn. Listener hiện gọi app.cleanup(), không trực tiếp lập lịch class wrapper này. |
-| `TopUpCleanupJob.java` | Runnable gọi dọn yêu cầu nạp hết hạn. Listener hiện gọi app.cleanup(), không trực tiếp lập lịch class wrapper này. |
 
 ### src/main/java/com/ducky/booking/listener
 
@@ -312,7 +310,6 @@ Một booking 08:00, duration=2 có 2 booking_slots (8 và 9), một tổng ti�
 
 | File | Nhiệm vụ |
 |---|---|
-| `logging.properties` | Cấu hình logging Java. |
 
 ### src/main/webapp/assets/css
 
@@ -327,7 +324,6 @@ Một booking 08:00, duration=2 có 2 booking_slots (8 và 9), một tổng ti�
 
 | File | Nhiệm vụ |
 |---|---|
-| `sample-data.json` | Metadata dữ liệu demo; dữ liệu live được lấy từ API. |
 
 ### src/main/webapp/assets/images
 
@@ -336,7 +332,6 @@ Một booking 08:00, duration=2 có 2 booking_slots (8 và 9), một tổng ti�
 | `court.svg` | Hình minh họa sân. |
 | `favicon.svg` | Icon tab trình duyệt. |
 | `logo.svg` | Logo giao diện. |
-| `shuttlecock.svg` | Hình minh họa cầu. |
 
 ### src/main/webapp/assets/js/admin
 
@@ -468,7 +463,6 @@ Một booking 08:00, duration=2 có 2 booking_slots (8 và 9), một tổng ti�
 
 | File | Nhiệm vụ |
 |---|---|
-| `application-test.properties` | Cấu hình/mô tả môi trường kiểm thử. |
 | `fixtures.sql` | Dữ liệu ví dùng trong test, không phải dữ liệu Neon thật. |
 
 ## Các file riêng trên máy
@@ -486,5 +480,16 @@ Một booking 08:00, duration=2 có 2 booking_slots (8 và 9), một tổng ti�
 3. BookingServlet → BookingService → BookingDao/BookingSlotDao.
 4. database/01_schema.sql và quan hệ booking/slot/wallet/ticket.
 5. BaseServlet, các Filter, session, CSRF.
-6. AuthService/EmailSender và TicketService/QrCodeGenerator.
+6. AuthService/EmailSender và TicketServlet/QrCodeGenerator.
 7. Kiểm thử và scripts/start.ps1.
+
+## Cập nhật reset mật khẩu và dọn source — 06/12/2026
+
+- PasswordResetServlet nhận yêu cầu email/OTP/mật khẩu mới và giữ quyền reset trong session.
+- PasswordResetService kiểm tra USER đã xác minh, giới hạn gửi và xác minh, transaction đổi mật khẩu và thu hồi phiên.
+- PasswordResetDao quản lý OTP, quyền reset và các bucket giới hạn trong PostgreSQL.
+- TokenDigest băm token entropy cao; PasswordHasher tiếp tục băm mật khẩu và OTP.
+- FallbackEmailSender chuyển sang SMTP nếu được bật và Brevo thất bại.
+- forgot-password.jsp và password-reset.js cung cấp giao diện ba bước.
+- TicketServlet dùng QrCodeGenerator/ZxingQrCodeGenerator; không còn hai bản code tạo PNG trùng nhau.
+- AppLifecycleListener gọi AppContext.cleanup(); các lớp job wrapper không sử dụng đã được bỏ.

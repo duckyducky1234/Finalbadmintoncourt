@@ -52,26 +52,9 @@ public final class JdbcTransactionManager {
 
         } catch (SQLException e) {
 
-            // Temporary database debugging
-            System.err.println("===== DATABASE ERROR =====");
-            System.err.println("SQLSTATE: " + e.getSQLState());
-            System.err.println("MESSAGE: " + e.getMessage());
-
-            if (e instanceof org.postgresql.util.PSQLException pg) {
-                var detail = pg.getServerErrorMessage();
-
-                if (detail != null) {
-                    System.err.println(
-                        "CONSTRAINT: " + detail.getConstraint()
-                    );
-
-                    System.err.println(
-                        "TABLE: " + detail.getTable()
-                    );
-                }
-            }
-
-            e.printStackTrace();
+            // Keep diagnostics without logging row contents or query parameters.
+            java.util.logging.Logger.getLogger(JdbcTransactionManager.class.getName())
+                    .warning("Database operation failed; SQLSTATE=" + e.getSQLState());
 
             // PostgreSQL unique constraint violation
             if ("23505".equals(e.getSQLState())) {
