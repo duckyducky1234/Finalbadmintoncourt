@@ -38,7 +38,7 @@ public final class AuthService extends ServiceSupport {
         RegistrationValidator.check(input, config);
 
         boolean verificationRequired =
-                config.bool("EMAIL_VERIFICATION_REQUIRED", false);
+                config.bool("EMAIL_VERIFICATION_REQUIRED", true);
 
         String id = SecureTokenGenerator.id();
         String verification = SecureTokenGenerator.id();
@@ -107,7 +107,7 @@ public final class AuthService extends ServiceSupport {
         Map<String, Object> u = credentials(email, password);
 
         if (!Boolean.TRUE.equals(u.get("verified"))
-                && !config.bool("EMAIL_VERIFICATION_REQUIRED", false)) {
+                && !config.bool("EMAIL_VERIFICATION_REQUIRED", true)) {
 
             return tx.transaction(c -> {
                 users.verify(c, String.valueOf(u.get("id")));

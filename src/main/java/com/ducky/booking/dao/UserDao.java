@@ -1,3 +1,4 @@
+
 package com.ducky.booking.dao;
 
 import java.sql.*;
@@ -9,7 +10,7 @@ public final class UserDao {
 
   public int resetPassword(Connection c, String id, String hash) throws SQLException {
     return Sql.update(c, "UPDATE users SET password_hash=?, auth_version=auth_version+1"
-        + " WHERE id=? AND role='USER' AND verified=true", hash, id);
+        + " WHERE id=? AND role='USER'", hash, id);
   }
 
   public Map<String, Object> find(Connection c, String id) throws SQLException {
